@@ -1,4 +1,6 @@
 User-agent: *
+# Іконки сайту мусять бути доступні пошуковику — інакше Google показує глобус замість фавікона
+Allow: /app/icons/
 Disallow: /app/
 Disallow: /messenger/
 Disallow: /api/

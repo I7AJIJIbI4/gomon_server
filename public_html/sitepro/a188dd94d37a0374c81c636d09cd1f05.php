@@ -230,6 +230,7 @@
 </script>
 <link rel="icon" type="image/png" sizes="16x16" href="/app/icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/app/icons/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/app/icons/icon-192-gomon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icons/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
