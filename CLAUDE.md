@@ -115,10 +115,12 @@ telegram_id INTEGER PRIMARY KEY, phone TEXT, username TEXT, first_name TEXT
 sessions: token TEXT PK, phone TEXT, created_at INT, expires_at INT
 otp_codes: phone TEXT PK, code TEXT, expires_at INT, attempts INT
 leads: phone TEXT PK, name TEXT, procedure TEXT, created_at TEXT, source TEXT
+app_logins: phone TEXT PK, first_login TEXT, last_login TEXT   -- не очищується
 ```
+- **«Клієнт у додатку»** (право на кешбек, плитка «У додатку», текст подяки після візиту) = `app_logins` (хоч раз входив) АБО жива сесія АБО активна push-підписка — одне правило в `zadarma/app_users.py::is_app_user`. `app_logins` пишеться при кожному вході (OTP, PIN, magic link) і не видаляється; введено 01.12.2026 і заповнено доказами з бази, раніші входи без слідів втрачено. До 01.12 перевірка була лише за сесією, а підтвердження ціни в боті / IG її не мало зовсім
 - **PWA-юзери** — унікальні телефони в `sessions`
 - Сесія: 30 днів sliding window
-- `/api/admin/stats` → `app_users` = живі сесії ∪ активні push-підписки (плитка «У додатку»), `pwa_users` = лише живі сесії (підпис «активні за 30 днів»): сесія зникає через 30 днів без входу, а підписка лишається (`_app_user_phones`)
+- `/api/admin/stats` → `app_users` = `app_logins` ∪ живі сесії ∪ активні push-підписки (плитка «У додатку»), `pwa_users` = лише живі сесії (підпис «активні за 30 днів»): сесія зникає через 30 днів без входу, а підписка лишається (`_app_user_phones`)
 
 ### Таблиця `push_subscriptions`
 ```sql
@@ -166,7 +168,7 @@ appt_date TEXT, created_at TEXT, UNIQUE(phone, procedure_name, appt_date)
 - 3% від суми процедури, auto-accrued by appt_reminder.py --feedback
 - Dedup: phone+procedure+date
 - Скасований візит кешбеку не дає: `photo_reminder.visit_is_cancelled_safe(conn, phone, date, procedure, appt_id)` перевіряється в `check_pending_cashback_reminders` і `_process_pending_cashback`. Вирішує запис за `photo_tasks.appt_id` (`wl_<id>` або id ручного запису), інакше записи з тією ж процедурою, інакше весь день; невідомий візит і збій перевірки кешбек НЕ блокують
-- `photo_tasks` / `cashback_pending` ключуються phone+date+назва процедури. `cashback_pending.accrued`: 0 чекає, 1 нараховано, -1 закрито (візит скасовано). Писати лише через `cashback_confirm.save_pending` — він не відкриває закритий рядок (колишній `INSERT OR REPLACE` скидав `accrued` і платив удруге). `run_feedback` бере записи з `_collect_appts` (дедуп manual↔WLaunch за `wlaunch_id`)
+- `photo_tasks` / `cashback_pending` ключуються phone+date+назва процедури. `cashback_pending.accrued`: 0 чекає, 1 нараховано, -1 закрито (візит скасовано), -2 закрито (клієнт не в додатку). Писати лише через `cashback_confirm.save_pending` — він не відкриває закритий рядок (колишній `INSERT OR REPLACE` скидав `accrued` і платив удруге). `run_feedback` бере записи з `_collect_appts` (дедуп manual↔WLaunch за `wlaunch_id`)
 
 ---
 

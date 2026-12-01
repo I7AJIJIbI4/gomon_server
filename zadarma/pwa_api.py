@@ -627,6 +627,7 @@ def verify_magic():
     now = int(time.time())
     conn.execute('INSERT INTO sessions VALUES (?,?,?,?)',
                  (token, phone, now, now + SESSION_TTL))
+    _record_app_login(conn, phone)
     conn.commit()
     conn.close()
 
@@ -638,6 +639,16 @@ def verify_magic():
         'token': token,
         'client': _client_payload(client, phone),
     })
+
+
+def _record_app_login(conn, phone):
+    """Вхід у додаток — назавжди (app_users.record_login): кешбек належить тим, хто
+    колись входив, а не лише тим, чия 30-денна сесія ще жива. Збій не ламає вхід."""
+    try:
+        from app_users import record_login
+        record_login(conn, phone)
+    except Exception as e:
+        logger.warning('app_logins write failed for {}: {}'.format(phone, e))
 
 
 @app.route('/api/auth/verify', methods=['POST'])
@@ -659,6 +670,7 @@ def verify_otp():
                      (phone, phone))
         conn.execute('INSERT INTO sessions VALUES (?,?,?,?)',
                      (token, phone, now, now + SESSION_TTL))
+        _record_app_login(conn, phone)
         conn.commit()
         conn.close()
         client = get_client(phone)
@@ -705,6 +717,7 @@ def verify_otp():
     now   = int(time.time())
     c.execute('INSERT INTO sessions VALUES (?,?,?,?)',
               (token, phone, now, now + SESSION_TTL))
+    _record_app_login(conn, phone)
     conn.commit()
     conn.close()
 
@@ -2250,8 +2263,9 @@ def _app_user_phones():
     """(заходили за 30 днів, усі з додатком).
 
     Сесія живе 30 днів від входу і щоночі видаляється cron-ом, а push-підписка
-    лишається, доки людина не вимкне сповіщення. Тож «у додатку» = жива сесія
-    або активна підписка; самі лише сесії давали менше людей, ніж push-підписок.
+    лишається, доки людина не вимкне сповіщення. Тож «у додатку» = колись входив
+    (app_logins) або жива сесія або активна підписка — те саме правило, що й для
+    кешбеку (app_users.is_app_user).
     """
     active = []
     try:
@@ -2269,9 +2283,16 @@ def _app_user_phones():
         c.close()
     except Exception:
         pass
+    logins = []
+    try:
+        oc = sqlite3.connect(OTP_DB)
+        logins = [r[0] for r in oc.execute('SELECT phone FROM app_logins ORDER BY last_login DESC')]
+        oc.close()
+    except Exception:
+        pass   # таблиці ще немає — до першого входу після деплою
     seen = set(active)
     rest = []
-    for ph in push:
+    for ph in logins + push:
         if ph not in seen:
             seen.add(ph)
             rest.append(ph)

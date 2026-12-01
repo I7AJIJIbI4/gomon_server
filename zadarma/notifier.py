@@ -23,6 +23,7 @@ from tz_utils import kyiv_now
 logger = logging.getLogger('notifier')
 
 DB_PATH = '/home/gomoncli/zadarma/users.db'
+OTP_DB_PATH = '/home/gomoncli/zadarma/otp_sessions.db'
 
 # Подяка+відгук має сенс лише поки візит свіжий. Якщо підтвердження препарату
 # у боті затрималось (беклог кнопок), кешбек нараховуємо, а повідомлення — ні.
@@ -461,11 +462,10 @@ def fmt_post_visit(appt):
     if phone:
         try:
             import sqlite3
-            otp_conn = sqlite3.connect('/home/gomoncli/zadarma/otp_sessions.db', timeout=5)
-            try:
-                is_app = otp_conn.execute("SELECT 1 FROM sessions WHERE phone=? LIMIT 1", (phone,)).fetchone()
-            finally:
-                otp_conn.close()
+            # Те саме правило, що й для нарахування кешбеку (app_users.py): інакше клієнт
+            # із нарахованим кешбеком, але простроченою сесією, читав «кешбек — у додатку»
+            from app_users import is_app_user
+            is_app = is_app_user(phone, otp_db=OTP_DB_PATH, users_db=DB_PATH)
             if is_app:
                 conn = sqlite3.connect(DB_PATH, timeout=5)
                 try:

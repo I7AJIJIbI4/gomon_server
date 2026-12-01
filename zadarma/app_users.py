@@ -2,9 +2,13 @@
 """
 Хто «в додатку» — для правила «кешбек лише для клієнтів додатку».
 
-У додатку = жива сесія (заходив за останні 30 днів; прострочені сесії щоночі
-видаляє cron) АБО активна push-підписка (лишається, доки людина не вимкне
-сповіщення). Лише сесії — замало: хто місяць не відкривав додаток, випадав.
+У додатку = хоч раз входив (`app_logins`, записується при кожному вході й не
+очищується) АБО жива сесія АБО активна push-підписка. Сесія живе 30 днів від
+останнього відкриття і щоночі видаляється cron-ом, тож лише за сесіями
+лояльний клієнт, що місяць не відкривав додаток, тихо втрачав кешбек
+(Анна Глухова, 50 візитів, — 01.12.2026). `app_logins` введено 01.12.2026 і
+заповнено доказами з бази (сесії, push, онлайн-поповнення, кешбек, що пройшов
+перевірку сесії); входи до того, яких доказів не лишилось, втрачено.
 
 До 01.12.2026 кешбек, підтверджений лікаркою в боті / IG
 (`appt_reminder._process_pending_cashback`), цю перевірку не проходив зовсім:
@@ -30,10 +34,23 @@ def _has(db_path, query, phone):
             conn.close()
 
 
+LOGINS_DDL = ('CREATE TABLE IF NOT EXISTS app_logins ('
+              'phone TEXT PRIMARY KEY, first_login TEXT NOT NULL, last_login TEXT NOT NULL)')
+
+
+def record_login(conn, phone):
+    """Записати вхід у додаток (conn — з'єднання з otp_sessions.db; не комітить)."""
+    conn.execute(LOGINS_DDL)
+    conn.execute("INSERT INTO app_logins (phone, first_login, last_login) "
+                 "VALUES (?, datetime('now'), datetime('now')) "
+                 "ON CONFLICT(phone) DO UPDATE SET last_login=excluded.last_login", (phone,))
+
+
 def is_app_user(phone, otp_db=None, users_db=None):
     if not phone:
         return False
-    return (_has(otp_db or OTP_DB_PATH,
-                 'SELECT 1 FROM sessions WHERE phone=? LIMIT 1', phone)
+    otp_db = otp_db or OTP_DB_PATH
+    return (_has(otp_db, 'SELECT 1 FROM app_logins WHERE phone=? LIMIT 1', phone)
+            or _has(otp_db, 'SELECT 1 FROM sessions WHERE phone=? LIMIT 1', phone)
             or _has(users_db or USERS_DB_PATH,
                     'SELECT 1 FROM push_subscriptions WHERE phone=? AND active=1 LIMIT 1', phone))
