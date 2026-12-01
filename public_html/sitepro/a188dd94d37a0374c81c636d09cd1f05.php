@@ -705,8 +705,8 @@
       <div class="deals-track" id="dealsTrack">
         <div class="deal-tile featured" onclick='openDealModal(0)'><p class="deal-tag">Постійна програма</p><p class="deal-title">Кешбек 3% на кожну процедуру</p><p class="deal-desc">Отримуйте повернення від кожного візиту на внутрішній баланс</p></div>
         <div class="deal-tile featured" onclick='openDealModal(1)'><p class="deal-tag">Зручна оплата</p><p class="deal-title">Безвідсоткове розтермінування</p><p class="deal-desc">Оплата будь-якої процедури або косметики частинами від 2 000 грн</p></div>
-        <div class="deal-tile" onclick='openDealModal(2)'><p class="deal-tag">Новим клієнтам</p><p class="deal-title">-40% на перший DrumRoll</p><p class="deal-desc">Знижка 40% на першу процедуру масажу тіла DrumRoll</p></div>
-        <div class="deal-tile" onclick='openDealModal(3)'><p class="deal-tag">Постійним клієнтам</p><p class="deal-title">DrumRoll масаж тіла</p><p class="deal-desc">Кожна 5-та процедура — безкоштовно</p></div>
+        <div class="deal-tile" onclick='openDealModal(2)'><p class="deal-tag">Новим клієнтам</p><p class="deal-title">-40% на першу процедуру для тіла</p><p class="deal-desc">Знижка 40% на першу процедуру: DrumRoll, релакс-масаж або пресотерапія</p></div>
+        <div class="deal-tile" onclick='openDealModal(3)'><p class="deal-tag">Постійним клієнтам</p><p class="deal-title">Курс процедур для тіла −20%</p><p class="deal-desc">Курс від 5 процедур — кожна 5-та безкоштовно</p></div>
         <div class="deal-tile" onclick='openDealModal(4)'><p class="deal-tag">Косметика</p><p class="deal-title">Професійна косметика зі знижками</p><p class="deal-desc">Christina, Neauvia, Kemikum та інші бренди</p></div>
       </div>
     </div>
