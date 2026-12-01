@@ -365,21 +365,21 @@
   @keyframes ornamentPulse { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 50% { transform: translate(-50%,-50%) scale(1.02); opacity: .8; } }
   @keyframes ornamentRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .hero-content { position: relative; z-index: 1; max-width: 700px; }
-  .hero-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2.5vw, 19px); font-style: italic; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.03em; margin-bottom: 20px; opacity: 0; animation: fadeUp 0.8s 0.1s ease forwards; }
-  .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; opacity: 0; animation: fadeUp 0.8s 0.2s ease forwards; }
+  .hero-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2.5vw, 19px); font-style: italic; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.03em; margin-bottom: 20px; animation: heroRise 0.8s 0.1s ease both; }
+  .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; animation: heroRise 0.8s 0.2s ease both; }
   @media (max-width: 480px) { .hero-eyebrow .mob-br { display: block; } }
   .hero-eyebrow .mob-br { display: none; }
-  .hero-logo { width: clamp(200px, 50vw, 340px); height: auto; margin: 0 auto 0; display: block; filter: var(--logo-filter); opacity: 0; animation: fadeUp 0.8s 0.4s ease forwards; }
-  .hero-divider { width: 60px; height: 1px; background: var(--gold); margin: -60px auto 24px; opacity: 0; animation: fadeUp 0.8s 0.7s ease forwards; }
-  .hero-desc { font-size: 18px; font-weight: 300; color: var(--text-light); line-height: 1.8; margin-bottom: 24px; max-width: 460px; margin-left: auto; margin-right: auto; text-align: center; opacity: 0; animation: fadeUp 0.8s 0.8s ease forwards; }
-  .cta-group { display: flex; flex-direction: column; gap: 14px; align-items: center; opacity: 0; animation: fadeUp 0.8s 1s ease forwards; }
+  .hero-logo { width: clamp(200px, 50vw, 340px); height: auto; margin: 0 auto 0; display: block; filter: var(--logo-filter); animation: heroRise 0.8s 0.4s ease both; }
+  .hero-divider { width: 60px; height: 1px; background: var(--gold); margin: -60px auto 24px; animation: heroRise 0.8s 0.7s ease both; }
+  .hero-desc { font-size: 18px; font-weight: 300; color: var(--text-light); line-height: 1.8; margin-bottom: 24px; max-width: 460px; margin-left: auto; margin-right: auto; text-align: center; animation: heroRise 0.8s 0.8s ease both; }
+  .cta-group { display: flex; flex-direction: column; gap: 14px; align-items: center; animation: heroRise 0.8s 1s ease both; }
   .btn { display: inline-flex; align-items: center; gap: 12px; padding: 16px 36px; border-radius: 2px; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; transition: all 0.3s ease; justify-content: center; width: 300px; max-width: 90vw; }
   .btn-primary { background: var(--gold); color: var(--dark); border: 1px solid var(--gold); }
   .btn-primary:hover { background: var(--gold-light); border-color: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(184,149,90,0.3); }
   .btn-outline { background: transparent; color: var(--gold-light); border: 1px solid var(--gold); }
   .btn-outline:hover { background: var(--gold-glow-md); border-color: var(--gold-light); transform: translateY(-2px); }
   .btn svg { flex-shrink: 0; }
-  .location-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); margin-bottom: 60px; opacity: 0; animation: fadeUp 0.8s 1.2s ease forwards; }
+  .location-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); margin-bottom: 60px; animation: heroRise 0.8s 1.2s ease both; }
   @media (max-width: 480px) { .hero-desc { margin-bottom: 20px; font-size: 15px; } .hero-divider { margin: -35px auto 20px; width: 44px; } .location-tag { margin-bottom: 24px; } }
   .location-tag::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
@@ -582,6 +582,9 @@
 
   /* ── ANIMATIONS ── */
   @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  /* Перший екран — лише рух, без opacity:0: інакше текст лишався невидимим, доки звільниться
+     головний потік (LCP 15 с на мобільному, 01.12.2026). */
+  @keyframes heroRise { from { transform: translateY(20px); } to { transform: translateY(0); } }
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
   .reveal.visible { opacity: 1; transform: translateY(0); }
   .reveal-delay { transition-delay: 0.15s; }
