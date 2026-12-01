@@ -5,7 +5,7 @@
 <link rel="preload" as="image" href="logo-340.webp" type="image/webp">
 <!-- SEO Meta -->
 <meta name="description" content="Космет��лог Черкаси ⭐ Dr. Gomon Cosmetology — чистка обличчя, збільшення губ, біоревіталізація, масаж обличчя та тіла DrumRoll, пілінги, відбілювання зубів. Ін'єкційна та апаратна косметологія. Консультація косметолога, ціни на сайті. Працюємо 7/7 за записом.">
-<meta name="keywords" content="косметолог Черкаси, косметологія Черкаси, Dr Gomon, ін'єкційна косметологія, апаратна косметологія, відбілювання зубів, корекція фігури, чистка обличчя, біоревіталізація, контурна пластика, мезотерапія, пілінг обличчя, догляд за шкірою, WOW чистка, карбокситерапія, DrumRoll масаж, Magic Smile, ліфтинг обличчя, омолодження шкіри, дермапен, косметолог центр Черкаси, збільшення губ Черкаси, філери Neuramis, Saypha Filler, Perfecta, Neauvia, Rejuran біорепарація, Exoxe екзосоми, Plinest мезотерапія, контурна пластика губ, контурна пластика обличчя, масаж обличчя Черкаси, пресотерапія Черкаси">
+<meta name="keywords" content="косметолог Черкаси, косметологія Черкаси, Dr Gomon, ін'єкційна косметологія, апаратна косметологія, відбілювання зубів, корекція фігури, чистка обличчя, біоревіталізація, контурна пластика, мезотерапія, пілінг обличчя, догляд за шкірою, WOW чистка, карбокситерапія, DrumRoll масаж, Magic Smile, ліфтинг обличчя, омолодження шкіри, косметолог центр Черкаси, збільшення губ Черкаси, філери Aileene, Neuramis, Saypha, Genyal, Neauvia, біорепарація полінуклеотиди, Vitaran, Plinest, TwAc, колагеностимуляція, пілінги PRX-T33, Kemikum, BioRePeel, киснево-пінний догляд, контурна пластика губ, контурна пластика обличчя, релакс-масаж тіла Черкаси, пресотерапія Черкаси">
 <meta name="author" content="Dr. Gomon Cosmetology">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://drgomon.beauty/">
@@ -46,12 +46,20 @@
     "longitude": 32.065822
   },
   "telephone": "+380733103110",
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-    "opens": "09:00",
-    "closes": "20:00"
-  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+      "opens": "10:00",
+      "closes": "20:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Sunday",
+      "opens": "10:00",
+      "closes": "18:00"
+    }
+  ],
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
     "name": "Косметологічні послуги",
@@ -77,7 +85,7 @@
         "itemOffered": {
           "@type": "Service",
           "name": "Ін'єкційна косметологія",
-          "description": "Контурна пластика губ (Aileene, Neuramis Deep, Saypha Filler, Saypha Lips, Genyal / Xcelence 3, Neauvia Intense Lips), контурна пластика обличчя (Aileene Volume, Neuramis Volume, Saypha Volume, Neauvia Stimulate), колагеностимуляція (Facetem S, Radiesse, True Self 400, PiNkLLA, ZQ-II), біорепарація полінуклеотидами (Vitaran, Plinest, Newest, TwAc), біоревіталізація (Neauvia Hydro Deluxe, IUSE Skin Booster HA20, RRS HA Long Lasting, Revok50), мезотерапія (Plinest One, Biorej, Hair Loss / Hair Vital, мезоботокс «Монако»)"
+          "description": "Контурна пластика губ (Aileene, Neuramis Deep, Saypha Filler, Saypha Lips, Genyal / Xcelence 3, Neauvia Intense Lips), контурна пластика обличчя (Aileene Volume, Neuramis Volume, Saypha Volume, Neauvia Stimulate), колагеностимуляція (Facetem S, Radiesse, True Self 400, PiNkLLA, ZQ-II), біорепарація полінуклеотидами (Vitaran, Plinest, Newest, TwAc), біоревіталізація (Neauvia Hydro Deluxe, IUSE Skin Booster HA20, RRS HA Long Lasting, Revok50), мезотерапія (Plinest One, Biorej, Hair Loss / Hair Vital)"
         },
         "priceCurrency": "UAH",
         "price": "1500",
@@ -171,7 +179,7 @@
       "name": "Де знаходиться косметолог Dr. Gomon в Черкасах?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Dr. Gomon Cosmetology знаходиться за адресою: м. Черкаси, вул. Смілянська, 23, БЦ «Галерея», 6 поверх. Лівий вхід із написом «Ліфт» (поряд із кафе «Шарлотка»). Працюємо без вихідних з 9:00 до 20:00, тільки за записом."
+        "text": "Dr. Gomon Cosmetology знаходиться за адресою: м. Черкаси, вул. Смілянська, 23, БЦ «Галерея», 6 поверх. Лівий вхід із написом «Ліфт» (поряд із кафе «Шарлотка»). Працюємо без вихідних: з понеділка по суботу з 10:00 до 20:00, у неділю з 10:00 до 18:00, тільки за записом."
       }
     },
     {
