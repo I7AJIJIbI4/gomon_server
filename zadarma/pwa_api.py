@@ -1835,18 +1835,12 @@ def admin_stats():
     recent = [dict(r) for r in c.fetchall()]
     conn.close()
 
-    # PWA юзери з otp_sessions.db
-    pwa_users = 0
-    try:
-        otp_conn = sqlite3.connect(OTP_DB)
-        pwa_users = otp_conn.execute('SELECT COUNT(DISTINCT phone) FROM sessions').fetchone()[0]
-        otp_conn.close()
-    except Exception:
-        pass
+    active_phones, app_phones = _app_user_phones()
 
     return jsonify({
         'total_clients': total_clients,
-        'pwa_users':     pwa_users,
+        'pwa_users':     len(active_phones),   # заходили за 30 днів
+        'app_users':     len(app_phones),      # усі з додатком
         'push_subs':     push_subs,
         'visits_month':  visits_month,
         'recent':        recent,
@@ -2252,20 +2246,46 @@ def admin_client_photos(phone):
         return jsonify({'photos': [], 'error': str(e)})
 
 
+def _app_user_phones():
+    """(заходили за 30 днів, усі з додатком).
+
+    Сесія живе 30 днів від входу і щоночі видаляється cron-ом, а push-підписка
+    лишається, доки людина не вимкне сповіщення. Тож «у додатку» = жива сесія
+    або активна підписка; самі лише сесії давали менше людей, ніж push-підписок.
+    """
+    active = []
+    try:
+        oc = sqlite3.connect(OTP_DB)
+        active = [r[0] for r in oc.execute(
+            'SELECT phone FROM sessions GROUP BY phone ORDER BY MAX(created_at) DESC')]
+        oc.close()
+    except Exception:
+        pass
+    push = []
+    try:
+        c = sqlite3.connect(DB_PATH)
+        push = [r[0] for r in c.execute(
+            'SELECT phone FROM push_subscriptions WHERE active=1 GROUP BY phone ORDER BY MAX(id) DESC')]
+        c.close()
+    except Exception:
+        pass
+    seen = set(active)
+    rest = []
+    for ph in push:
+        if ph not in seen:
+            seen.add(ph)
+            rest.append(ph)
+    return active, active + rest
+
+
 @app.route('/api/admin/users-list', methods=['GET'])
 @require_admin
 def admin_users_list():
     denied = _check_perm('clients', 'read')
     if denied: return denied
-    # PWA users = phones that have authenticated via OTP (otp_sessions.db)
-    try:
-        otp_conn = sqlite3.connect(OTP_DB)
-        otp_phones = [r[0] for r in otp_conn.execute(
-            'SELECT DISTINCT phone FROM sessions ORDER BY created_at DESC'
-        ).fetchall()]
-        otp_conn.close()
-    except Exception:
-        otp_phones = []
+    # Усі з додатком: спершу ті, хто заходив за 30 днів, далі лише з push-підпискою
+    active_phones, otp_phones = _app_user_phones()
+    active_set = set(active_phones)
 
     if not otp_phones:
         return jsonify({'clients': []})
@@ -2292,6 +2312,7 @@ def admin_users_list():
                 'last_service': r['last_service'] or '',
                 'last_visit':   r['last_visit'] or '',
                 'appointments': _client_appts(r['services_json']),
+                'active':       phone in active_set,
             })
         else:
             result.append({
@@ -2300,6 +2321,7 @@ def admin_users_list():
                 'last_service': '',
                 'last_visit':   '',
                 'appointments': [],
+                'active':       phone in active_set,
             })
     return jsonify({'clients': result})
 

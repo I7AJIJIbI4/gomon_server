@@ -675,11 +675,11 @@ def check_pending_cashback_reminders(dry_run=False):
         rid, phone, name, proc, drug, price, date, time_str, specialist = r[:9]
         if not phone or not price:
             continue
-        # Only app users get cashback
+        # Only app users get cashback (жива сесія або push — див. app_users.py)
         try:
-            _otp_conn = sqlite3.connect('/home/gomoncli/zadarma/otp_sessions.db', timeout=5)
-            _is_app = _otp_conn.execute("SELECT 1 FROM sessions WHERE phone=? LIMIT 1", (phone,)).fetchone()
-            _otp_conn.close()
+            from app_users import is_app_user
+            _is_app = is_app_user(phone, otp_db='/home/gomoncli/zadarma/otp_sessions.db',
+                                  users_db=DB_PATH)
             if not _is_app:
                 # Mark as notified to stop retrying, but don't accrue
                 conn_skip = sqlite3.connect(DB_PATH, timeout=5)

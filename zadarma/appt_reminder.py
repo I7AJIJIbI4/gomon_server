@@ -70,18 +70,9 @@ PRICES_PATH = '/home/gomoncli/private_data/prices.json'
 CASHBACK_RATE = 0.03  # 3% default (overridden by loyalty tier if available)
 
 def _is_app_user(phone):
-    """Check if client has ever logged into the PWA (has session in otp_sessions.db)."""
-    conn = None
-    try:
-        conn = sqlite3.connect(OTP_DB_PATH, timeout=5)
-        row = conn.execute("SELECT 1 FROM sessions WHERE phone=? LIMIT 1", (phone,)).fetchone()
-        return row is not None
-    except Exception:
-        return False
-    finally:
-        if conn:
-            try: conn.close()
-            except: pass
+    """Жива сесія або активна push-підписка (див. app_users.py)."""
+    from app_users import is_app_user
+    return is_app_user(phone, otp_db=OTP_DB_PATH, users_db=DB_PATH)
 
 def _accrue_cashback(appt):
     """Auto-accrue 3% cashback for completed procedure. Only for app users."""
@@ -535,7 +526,7 @@ def _process_pending_cashback(dry_run=False):
     # Одне з'єднання на всю перевірку скасувань, а не нове на кожен рядок
     try:
         from photo_reminder import visit_is_cancelled_safe
-        from cashback_confirm import ACCRUED_CANCELLED
+        from cashback_confirm import ACCRUED_CANCELLED, ACCRUED_NOT_APP
         _vc = _db() if rows else None
     except Exception as _ie:         # не блокуємо гроші клієнта через збій перевірки
         logger.warning('    visit check unavailable: {}'.format(_ie))
@@ -557,6 +548,21 @@ def _process_pending_cashback(dry_run=False):
                 _vc.execute("UPDATE cashback_pending SET accrued=? WHERE id=?",
                             (ACCRUED_CANCELLED, row_id))
                 _vc.commit()
+            continue
+
+        # Кешбек — лише клієнтам додатку, як і в двох інших шляхах нарахування.
+        # Без цього підтверджена в боті / IG ціна платила всім (до 01.12.2026).
+        if not _is_app_user(phone):
+            logger.info('    {}pending cashback skip (not an app user): {} {}'.format(
+                '[DRY] ' if dry_run else '', phone, appt_date))
+            if not dry_run:
+                c = _db()
+                try:
+                    c.execute("UPDATE cashback_pending SET accrued=? WHERE id=?",
+                              (ACCRUED_NOT_APP, row_id))
+                    c.commit()
+                finally:
+                    c.close()
             continue
 
         if dry_run:

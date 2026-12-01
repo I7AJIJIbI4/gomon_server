@@ -15,8 +15,9 @@ photo_reminder підтягує з нього `same_procedure`.
 PENDING_STATUSES = ('needs_drug', 'needs_price', 'pending')
 
 # cashback_pending.accrued: 0 — чекає, 1 — нараховано (або сума < 1 грн),
-# -1 — закрито без виплати, бо візит скасовано
+# -1 — закрито без виплати, бо візит скасовано, -2 — клієнт не в додатку
 ACCRUED_CANCELLED = -1
+ACCRUED_NOT_APP = -2
 
 
 def save_pending(conn, phone, client_name, procedure, drug, price, appt_date,

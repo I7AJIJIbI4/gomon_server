@@ -576,3 +576,64 @@ def test_pending_already_in_cashback_is_closed_without_a_second_notice(fb, monke
     assert fb._process_pending_cashback() == 0
     assert _accrued(fb._db_file) == 1
     assert notices == []
+
+
+# ── 5. кешбек лише клієнтам додатку — і після підтвердження ціни лікаркою ─────
+
+def _drop_session(fb):
+    conn = sqlite3.connect(fb.OTP_DB_PATH)
+    conn.execute('DELETE FROM sessions')
+    conn.commit()
+    conn.close()
+
+
+def _add_push(db, active=1):
+    conn = sqlite3.connect(db)
+    conn.execute('CREATE TABLE IF NOT EXISTS push_subscriptions (id INTEGER PRIMARY KEY'
+                 ' AUTOINCREMENT, phone TEXT, endpoint TEXT, subscription TEXT, active INTEGER)')
+    conn.execute("INSERT INTO push_subscriptions (phone, endpoint, subscription, active)"
+                 " VALUES (?, 'https://push/x', '{}', ?)", (PHONE, active))
+    conn.commit()
+    conn.close()
+
+
+def test_pending_cashback_for_a_non_app_client_is_closed_not_paid(fb, monkeypatch):
+    """До 01.12.2026 цей шлях перевірки не мав: 139 людей поза додатком отримали
+    23 426 грн і повідомлення «нараховано кешбек»."""
+    notices = []
+    monkeypatch.setattr(sys.modules['notifier'], 'notify_client',
+                        lambda *a, **kw: notices.append(a))
+    _drop_session(fb)
+    _set_services(fb._db_file, [_wl('v', OLD_DAY, 10, service=BOTOX)])
+    _pending(fb._db_file)
+
+    assert fb._process_pending_cashback() == 0
+    assert _cashback(fb._db_file) == []
+    assert _accrued(fb._db_file) == -2
+    assert notices == []
+
+
+def test_pending_cashback_counts_a_push_subscriber_as_an_app_user(fb):
+    """Сесія зникає через 30 днів без входу; увімкнений push — досі клієнт додатку."""
+    _drop_session(fb)
+    _add_push(fb._db_file)
+    _set_services(fb._db_file, [_wl('v', OLD_DAY, 10, service=BOTOX)])
+    _pending(fb._db_file)
+
+    assert fb._process_pending_cashback() == 1
+    assert _accrued(fb._db_file) == 1
+
+
+def test_switched_off_push_is_not_an_app_user(fb):
+    _drop_session(fb)
+    _add_push(fb._db_file, active=0)
+    assert not fb._is_app_user(PHONE)
+
+
+def test_pending_dry_run_for_a_non_app_client_writes_nothing(fb):
+    _drop_session(fb)
+    _set_services(fb._db_file, [_wl('v', OLD_DAY, 10, service=BOTOX)])
+    _pending(fb._db_file)
+
+    assert fb._process_pending_cashback(dry_run=True) == 0
+    assert _accrued(fb._db_file) == 0

@@ -118,7 +118,7 @@ leads: phone TEXT PK, name TEXT, procedure TEXT, created_at TEXT, source TEXT
 ```
 - **PWA-юзери** — унікальні телефони в `sessions`
 - Сесія: 30 днів sliding window
-- `/api/admin/stats` → `pwa_users` = COUNT(DISTINCT phone) FROM sessions
+- `/api/admin/stats` → `app_users` = живі сесії ∪ активні push-підписки (плитка «У додатку»), `pwa_users` = лише живі сесії (підпис «активні за 30 днів»): сесія зникає через 30 днів без входу, а підписка лишається (`_app_user_phones`)
 
 ### Таблиця `push_subscriptions`
 ```sql
@@ -271,7 +271,7 @@ _redeemCashback(phone, amount)    // списання кешбеку
 ### Адмін (`require_admin` — superadmin + full + specialist)
 | Endpoint | Метод | Опис |
 |----------|-------|------|
-| `/api/admin/stats` | GET | `total_clients`, `pwa_users` (з otp_sessions.db), `push_subs`, `visits_month`, `recent`; для `specialist` — тільки свої записи |
+| `/api/admin/stats` | GET | `total_clients`, `app_users` (сесія або push), `pwa_users` (сесія за 30 днів), `push_subs`, `visits_month`, `recent`; для `specialist` — тільки свої записи |
 | `/api/admin/role` | GET | Поточна роль і specialist |
 | `/api/admin/calendar/appointments` | GET | Календар: manual + WLaunch; specialist бачить тільки свої |
 | `/api/admin/calendar/appointments` | POST | Створити ручний запис |

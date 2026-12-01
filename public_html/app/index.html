@@ -590,6 +590,7 @@ nav{
 .stat-card.gold{border-color:var(--border-gold)}
 .stat-num{font-family:var(--serif);font-size:29px;font-weight:300;color:var(--gold);line-height:1}
 .stat-label{font-size:16px;color:var(--text3);margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+.stat-sub{font-size:13px;color:var(--text3);margin-top:4px}
 .admin-section{padding:16px 20px 0}
 .admin-section-title{font-size:16px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
 .sync-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:16px;color:var(--text2);font-family:var(--sans);cursor:pointer;transition:border-color .2s}
@@ -2142,7 +2143,9 @@ async function loadAdminStats() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     document.getElementById('adm-stat-clients').textContent = data.total_clients ?? '—';
-    document.getElementById('adm-stat-users').textContent   = data.pwa_users ?? '—';
+    document.getElementById('adm-stat-users').textContent   = data.app_users ?? '—';
+    document.getElementById('adm-stat-users-active').textContent =
+      data.pwa_users != null ? 'активні за 30 днів: ' + data.pwa_users : '';
     document.getElementById('adm-stat-push').textContent    = data.push_subs ?? '—';
     document.getElementById('adm-stat-month').textContent   = data.visits_month ?? '—';
 
@@ -7057,7 +7060,8 @@ document.addEventListener('keydown', function(e) {
       </div>
       <div class="stat-card" onclick="_admStatClick('users')">
         <div class="stat-num" id="adm-stat-users">—</div>
-        <div class="stat-label">Клієнтів в додатку</div>
+        <div class="stat-label">У додатку</div>
+        <div class="stat-sub" id="adm-stat-users-active"></div>
       </div>
       <div class="stat-card" onclick="_admStatClick('push')">
         <div class="stat-num" id="adm-stat-push">—</div>
@@ -7665,6 +7669,7 @@ function _admRenderList(clients) {
       cl.visits_count != null ? cl.visits_count + ' відвід.' : '',
       cl.last_visit ? _fmtDateStr(cl.last_visit) : '',
       cl.last_service || '',
+      cl.active === false ? 'не заходив 30+ днів' : '',
     ].filter(Boolean).join(' · ');
     const phone = cl.phone ? '<div class="adm-client-sub" style="font-size:11px">' + (cl.phone+'').replace(/^380/,'0') + '</div>' : '';
     return `<div class="adm-client-row" onclick="openClientCard('${_esc(cl.phone)}', '${_esc(cl.name.replace(/'/g,"\\'"))}')">
