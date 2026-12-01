@@ -899,7 +899,7 @@
     <p class="ai-section-sub reveal visible">Залишились питання?</p>
     <h2 class="ai-section-title reveal">Наш <em>ШІ асистент</em><br>радий допомогти</h2>
     <p class="ai-section-desc reveal">Підбере процедуру, розповість про ціни та підготовку — онлайн, без очікування</p>
-    <button class="btn btn-primary ai-section-btn reveal" onclick="if(window.GomonWidget)GomonWidget.open()">
+    <button class="btn btn-primary ai-section-btn reveal" onclick="if(window.GomonWidget)GomonWidget.open();else if(window.gwLoad)gwLoad(true)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       Запитати GomonAI
     </button>
@@ -1560,6 +1560,31 @@ window.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('load', function() { setTimeout(load, 8000); });
   })();
 </script>
-<script src="/gomon-widget.js?v=20260502a" defer></script>
+<script>
+  // Чат GomonAI (gomon-widget.js) — так само пізно, як Elfsight: після першої
+  // прокрутки/дотику або через 5 с після load. Скрипт тримав головний потік
+  // мобільного ~0,9 с під час завантаження, а його поле вводу — далеко нижче
+  // першого екрана (01.12.2026). Конверсія CHAT_CONVERSION — у openModal(),
+  // тобто при відкритті чату, не при завантаженні скрипта.
+  // gwLoad(true) — з кнопки «Запитати GomonAI», якщо скрипт ще не завантажився:
+  // завантажити й одразу відкрити чат.
+  (function() {
+    var done = false, openAfter = false;
+    window.gwLoad = function(open) {
+      if (open) openAfter = true;
+      if (done) return;
+      done = true;
+      var s = document.createElement('script');
+      s.src = '/gomon-widget.js?v=20260502a';
+      s.async = true;
+      s.onload = function() { if (openAfter && window.GomonWidget) GomonWidget.open(); };
+      document.body.appendChild(s);
+    };
+    ['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach(function(e) {
+      window.addEventListener(e, function() { gwLoad(); }, { once: true, passive: true });
+    });
+    window.addEventListener('load', function() { setTimeout(function() { gwLoad(); }, 5000); });
+  })();
+</script>
 </body>
 </html>
