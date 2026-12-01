@@ -637,7 +637,6 @@
   @media (max-width: 480px) { .ai-section { padding: 44px 16px 28px; } .ai-section-badge { font-size: 11px; padding: 6px 14px 6px 10px; margin-bottom: 16px; } .ai-section-sub { margin-bottom: 12px; } .ai-section-desc { font-size: 14px; margin-bottom: 24px; } }
 
 </style>
-<script src="https://static.elfsight.com/platform/platform.js" defer></script>
 </head>
 <body>
 
@@ -1538,6 +1537,29 @@ window.addEventListener('DOMContentLoaded', function() {
   </div>
 </div>
 
+<script>
+  // Elfsight (відгуки Google, Instagram) — після першої прокрутки/дотику, найпізніше
+  // через 8 с після load. Раніше platform.js і обидва віджети вантажились одразу й
+  // тримали головний потік мобільного ~4 с, через що текст першого екрана малювався
+  // через 8–15 с (01.12.2026). Віджети на ~3 400 px нижче першого екрана.
+  // НЕ через IntersectionObserver: так platform.js вантажився, але віджети
+  // часто не домальовувались (перевірено в Playwright).
+  (function() {
+    var done = false;
+    function load() {
+      if (done) return;
+      done = true;
+      var s = document.createElement('script');
+      s.src = 'https://static.elfsight.com/platform/platform.js';
+      s.async = true;
+      document.body.appendChild(s);
+    }
+    ['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach(function(e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    window.addEventListener('load', function() { setTimeout(load, 8000); });
+  })();
+</script>
 <script src="/gomon-widget.js?v=20260502a" defer></script>
 </body>
 </html>
