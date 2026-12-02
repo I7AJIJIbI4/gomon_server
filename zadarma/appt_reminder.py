@@ -69,10 +69,44 @@ OTP_DB_PATH = '/home/gomoncli/zadarma/otp_sessions.db'
 PRICES_PATH = '/home/gomoncli/private_data/prices.json'
 CASHBACK_RATE = 0.03  # 3% default (overridden by loyalty tier if available)
 
+
+def _cashback_rate(phone):
+    """Ставка рівня лояльності (+ тимчасові модифікатори); 3% — лише якщо loyalty впав.
+    Шлях підтвердженої лікаркою ціни до 01.12.2026 брав плоскі 3% і недоплачував
+    клієнтам Срібла/Золота/Платини."""
+    try:
+        from loyalty import get_cashback_rate
+        return get_cashback_rate(phone)
+    except Exception:
+        return CASHBACK_RATE
+
+
 def _is_app_user(phone):
     """Жива сесія або активна push-підписка (див. app_users.py)."""
     from app_users import is_app_user
     return is_app_user(phone, otp_db=OTP_DB_PATH, users_db=DB_PATH)
+
+def _visit_started(phone, appt_date, procedure, now):
+    """Чи вже настали дата й час візиту. Час — з photo_tasks (тієї ж процедури,
+    інакше найраніший за день); без відомого часу достатньо дати."""
+    today = now.strftime('%Y-%m-%d')
+    if not appt_date or appt_date > today:
+        return False
+    if appt_date < today:
+        return True
+    conn = _db()
+    try:
+        row = conn.execute(
+            "SELECT appt_time FROM photo_tasks WHERE client_phone=? AND appt_date=? "
+            "AND appt_time IS NOT NULL AND appt_time != '' "
+            "ORDER BY (procedure_name = ?) DESC, appt_time LIMIT 1",
+            (phone, appt_date, procedure or '')).fetchone()
+    except sqlite3.Error:
+        row = None
+    finally:
+        conn.close()
+    return not row or row[0][:5] <= now.strftime('%H:%M')
+
 
 def _accrue_cashback(appt):
     """Auto-accrue 3% cashback for completed procedure. Only for app users."""
@@ -159,13 +193,7 @@ def _accrue_cashback(appt):
                                    'загальний релакс-масаж всього тіла']
     if any(kw in procedure.lower() for kw in COURSE_DISCOUNT_PROCEDURES):
         price = round(price * 0.8, 2)
-    # Use loyalty tier rate if available, fallback to default
-    rate = CASHBACK_RATE
-    try:
-        from loyalty import get_cashback_rate
-        rate = get_cashback_rate(phone)
-    except Exception:
-        pass
+    rate = _cashback_rate(phone)
     cashback_amount = round(price * rate, 2)
     if cashback_amount < 1:
         return
@@ -539,6 +567,11 @@ def _process_pending_cashback(dry_run=False):
         except (ValueError, TypeError):
             continue
 
+        # Кешбек — лише після дати й часу візиту. Ціну можна підтвердити наперед,
+        # але майбутній візит не платить: чекаємо, рядок лишається accrued=0.
+        if not _visit_started(phone, appt_date, procedure, now):
+            continue
+
         # Візит скасовано після підтвердження ціни (перенесення = скасувати + створити
         # новий) — кешбеку немає; закриваємо запис (accrued=-1), щоб не крутився щоразу.
         if _vc is not None and visit_is_cancelled_safe(_vc, phone, appt_date, procedure):
@@ -569,7 +602,7 @@ def _process_pending_cashback(dry_run=False):
             logger.info('    [DRY] pending cashback: {} {} {} ₴{}'.format(phone, appt_date, drug, price))
             continue
 
-        cashback_amount = round(price * CASHBACK_RATE, 2)
+        cashback_amount = round(price * _cashback_rate(phone), 2)
         if cashback_amount < 1:
             c = _db()
             try:

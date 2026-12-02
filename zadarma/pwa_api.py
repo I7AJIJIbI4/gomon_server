@@ -817,7 +817,7 @@ def ig_message_webhook():
                             # Reply confirmation via IG
                             try:
                                 from notifier import _send_ig
-                                _cb_amount = round(_price_val * 0.03, 2)
+                                _cb_amount = round(_price_val * _get_cashback_rate(_full_phone), 2)
                                 _send_ig(recipient_id, '✅ {} — {} (₴{})\nКешбек +{:.0f} грн'.format(_full_phone, _drug_name, _price_val, _cb_amount))
                             except Exception:
                                 pass
@@ -2204,7 +2204,7 @@ def admin_visit_detail():
     elif status == 'excluded':
         cashback_label = 'Не нараховується (корекція)'
     elif pending:
-        cashback_amount = round(pending['price'] * 0.03, 2)
+        cashback_amount = round(pending['price'] * _get_cashback_rate(phone), 2)
         cashback_label = 'Підтверджено, очікує нарахування'
     elif status in ('needs_drug', 'needs_price'):
         cashback_label = 'Очікує підтвердження лікарем'

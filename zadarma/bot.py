@@ -876,6 +876,15 @@ async def _do_sync(bot, chat_id):
                      cwd="/home/gomoncli/zadarma")
 
 
+def _cashback_rate(phone):
+    """Ставка рівня клієнта для суми в підтвердженні лікарці (раніше — плоскі 3%)."""
+    try:
+        from loyalty import get_cashback_rate
+        return get_cashback_rate(phone)
+    except Exception:
+        return 0.03
+
+
 async def cashback_drug_callback(update, context: ContextTypes.DEFAULT_TYPE):
     """Handle drug selection for cashback: cb|phone10|MMDD|price"""
     query = update.callback_query
@@ -936,7 +945,7 @@ async def cashback_drug_callback(update, context: ContextTypes.DEFAULT_TYPE):
         conn.commit()
         conn.close()
 
-        cashback_amount = round(price * 0.03, 2)
+        cashback_amount = round(price * _cashback_rate(phone), 2)
         phone_display = ('+' + phone) if phone.startswith('380') else phone
         await query.edit_message_text(
             '✅ {} — {} (₴{})\nКешбек +{:.0f} грн — клієнт отримає повідомлення наступного дня'.format(
@@ -1070,7 +1079,7 @@ async def general_text_handler(update, context: ContextTypes.DEFAULT_TYPE):
                                 'Ціна вручну', price, _kn_str)
             conn.commit()
             conn.close()
-            cashback_amount = round(price * 0.03, 2)
+            cashback_amount = round(price * _cashback_rate(state['phone']), 2)
             phone_display = state['phone'].replace('380', '+380', 1)
             await update.message.reply_text(
                 '✅ {} — ₴{:.0f} ({})\nКешбек +{:.0f} грн буде нараховано через 24 год'.format(

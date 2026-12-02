@@ -633,6 +633,10 @@ def check_pending_cashback_reminders(dry_run=False):
         confirmed_at = r[9] or ''
         if not confirmed_at or confirmed_at[:10] >= today:
             continue
+        # Кешбек — лише після дати й часу візиту: ціну могли підтвердити наперед
+        visit_date, visit_time = r[6] or '', (r[7] or '')[:5]
+        if visit_date > today or (visit_date == today and visit_time > current_time):
+            continue
         send_from = min(max(r[7] or '10:00', '09:00'), '21:00')
         if current_time >= send_from:
             filtered.append(r)

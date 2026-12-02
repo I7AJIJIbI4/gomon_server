@@ -11,6 +11,7 @@ Tiers:
   Platinum — 30 visits OR 7 redeems → 4.0%
 """
 
+import json
 import sqlite3
 
 DB_PATH = '/home/gomoncli/zadarma/users.db'
@@ -36,6 +37,40 @@ def _normalize_phone(phone):
     return ''.join(c for c in (phone or '') if c.isdigit())
 
 
+DEAD_STATUSES = ('CANCELLED', 'CANCELED', 'CANCEL', 'ANNULLED', 'REJECTED', 'NO_SHOW')
+SERVICES_CAP = 50   # sync_appointments зберігає лише 50 найновіших записів
+
+
+def completed_visits(services_json, visits_count=0, now=None):
+    """Візити, що вже відбулися: без скасованих і без майбутніх (01.12.2026).
+    Раніше рівень брав clients.visits_count, а той рахує й скасовані, й ще не
+    настали записи. Якщо services_json урізаний до 50, старіші візити поза ним
+    беремо з visits_count (їхнього статусу ми вже не знаємо)."""
+    try:
+        entries = json.loads(services_json or '[]')
+    except (ValueError, TypeError):
+        entries = []
+    if now is None:
+        from tz_utils import kyiv_now
+        now = kyiv_now()
+    now_key = now.strftime('%Y-%m-%d %H:%M')
+    done = 0
+    for e in entries:
+        if not isinstance(e, dict) or (e.get('status') or '').upper() in DEAD_STATUSES:
+            continue
+        try:
+            key = '{} {:02d}:{:02d}'.format(e.get('date') or '', int(e.get('hour') or 0),
+                                            int(e.get('minute') or 0))
+        except (ValueError, TypeError):
+            key = '{} 00:00'.format(e.get('date') or '')
+        if e.get('date') and key <= now_key:
+            done += 1
+    older = 0
+    if len(entries) >= SERVICES_CAP:
+        older = max((visits_count or 0) - len(entries), 0)
+    return done + older
+
+
 def get_client_tier(phone):
     """Determine client loyalty tier.
     Returns dict: name, key, rate, next_name, next_visits, next_redeems, visits, redeems
@@ -48,8 +83,9 @@ def get_client_tier(phone):
 
     conn = sqlite3.connect(DB_PATH, timeout=5)
     try:
-        row = conn.execute("SELECT visits_count FROM clients WHERE phone=?", (phone,)).fetchone()
-        visits = row[0] if row and row[0] else 0
+        row = conn.execute("SELECT visits_count, services_json FROM clients WHERE phone=?",
+                           (phone,)).fetchone()
+        visits = completed_visits(row[1], row[0]) if row else 0
 
         redeem_row = conn.execute(
             "SELECT COUNT(*) FROM deposit_deductions WHERE phone=? AND reason LIKE 'cashback%'",

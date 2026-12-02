@@ -165,7 +165,8 @@ first_seen TEXT, synced_at TEXT
 id INTEGER PRIMARY KEY, phone TEXT, amount REAL, procedure_name TEXT,
 appt_date TEXT, created_at TEXT, UNIQUE(phone, procedure_name, appt_date)
 ```
-- 3% від суми процедури, auto-accrued by appt_reminder.py --feedback
+- Ставка рівня лояльності (`loyalty.get_cashback_rate`: Старт 3%, Срібло 3,3% з 10 візитів, Золото 3,6% з 30, Платина 4% з 50) у всіх трьох шляхах нарахування і в сумах повідомлень (до 02.12.2026 підтверджена лікаркою ціна платила плоскі 3%). Візити для рівня — `loyalty.completed_visits`: лише ті, що вже відбулись, без скасованих і майбутніх (не `clients.visits_count`, він рахує й їх). Кешбек — лише після дати й часу візиту, навіть якщо ціну підтвердили наперед
+- auto-accrued by appt_reminder.py --feedback
 - Dedup: phone+procedure+date
 - Скасований візит кешбеку не дає: `photo_reminder.visit_is_cancelled_safe(conn, phone, date, procedure, appt_id)` перевіряється в `check_pending_cashback_reminders` і `_process_pending_cashback`. Вирішує запис за `photo_tasks.appt_id` (`wl_<id>` або id ручного запису), інакше записи з тією ж процедурою, інакше весь день; невідомий візит і збій перевірки кешбек НЕ блокують
 - `photo_tasks` / `cashback_pending` ключуються phone+date+назва процедури. `cashback_pending.accrued`: 0 чекає, 1 нараховано, -1 закрито (візит скасовано), -2 закрито (клієнт не в додатку). Писати лише через `cashback_confirm.save_pending` — він не відкриває закритий рядок (колишній `INSERT OR REPLACE` скидав `accrued` і платив удруге). `run_feedback` бере записи з `_collect_appts` (дедуп manual↔WLaunch за `wlaunch_id`)
