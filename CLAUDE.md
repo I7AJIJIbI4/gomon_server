@@ -165,7 +165,7 @@ first_seen TEXT, synced_at TEXT
 id INTEGER PRIMARY KEY, phone TEXT, amount REAL, procedure_name TEXT,
 appt_date TEXT, created_at TEXT, UNIQUE(phone, procedure_name, appt_date)
 ```
-- Ставка рівня лояльності (`loyalty.get_cashback_rate`: Старт 3%, Срібло 3,3% з 10 візитів, Золото 3,6% з 30, Платина 4% з 50) у всіх трьох шляхах нарахування і в сумах повідомлень (до 02.12.2026 підтверджена лікаркою ціна платила плоскі 3%). Візити для рівня — `loyalty.completed_visits`: лише ті, що вже відбулись, без скасованих і майбутніх (не `clients.visits_count`, він рахує й їх). Кешбек — лише після дати й часу візиту, навіть якщо ціну підтвердили наперед
+- Ставка рівня лояльності (`loyalty.get_cashback_rate`: Старт 3%, Срібло 3,3% з 20 візитів, Золото 3,6% з 60, Платина 4% з 100; 02.12.2026 пороги подвоєно (було 10/30/50) і прибрано рівні за кількістю виведень кешбеку (було 1/3/7); таблиця рівнів у `index.html::_showTierInfo` має збігатися з `loyalty.TIERS`) у всіх трьох шляхах нарахування і в сумах повідомлень (до 02.12.2026 підтверджена лікаркою ціна платила плоскі 3%). Візити для рівня — `loyalty.completed_visits`: лише ті, що вже відбулись, без скасованих і майбутніх (не `clients.visits_count`, він рахує й їх). Кешбек — лише після дати й часу візиту, навіть якщо ціну підтвердили наперед
 - auto-accrued by appt_reminder.py --feedback
 - Dedup: phone+procedure+date
 - Скасований візит кешбеку не дає: `photo_reminder.visit_is_cancelled_safe(conn, phone, date, procedure, appt_id)` перевіряється в `check_pending_cashback_reminders` і `_process_pending_cashback`. Вирішує запис за `photo_tasks.appt_id` (`wl_<id>` або id ручного запису), інакше записи з тією ж процедурою, інакше весь день; невідомий візит і збій перевірки кешбек НЕ блокують

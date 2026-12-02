@@ -144,7 +144,7 @@ def test_short_history_ignores_an_inflated_visits_count():
 
 
 def test_tier_uses_completed_visits(tmp_path, frozen_kyiv):
-    """Глухова: 50 записів, з них 2 скасовані й 1 завтрашній — не Платина."""
+    """Глухова: 50 записів, з них 2 скасовані й 1 завтрашній — 47 візитів."""
     import json
     db = str(tmp_path / 'users.db')
     conn = sqlite3.connect(db)
@@ -163,4 +163,19 @@ def test_tier_uses_completed_visits(tmp_path, frozen_kyiv):
     lv = load_real('loyalty_tier_db', 'loyalty.py', db_path=db)
     tier = lv.get_client_tier(PHONE)
     assert tier['visits'] == 47
-    assert tier['key'] == 'gold'
+    assert tier['key'] == 'silver'      # Золото — з 60 візитів (з 02.12.2026)
+
+
+def test_visit_thresholds_doubled_and_app_table_matches():
+    """02.12.2026: пороги візитів 10/30/50 → 20/60/100; виведення без змін.
+    Таблиця «Програма лояльності» в додатку — та сама, що в loyalty.TIERS."""
+    import os
+    import re
+    lv = load_real('loyalty_thresholds', 'loyalty.py', db_path=':memory:')
+    assert [(t['key'], t['min_visits']) for t in lv.TIERS] == [
+        ('start', 0), ('silver', 20), ('gold', 60), ('platinum', 100)]
+    assert not any('min_redeems' in t for t in lv.TIERS)
+    html = open(os.path.join(os.path.dirname(__file__), '..', 'public_html', 'app', 'index.html'),
+                encoding='utf-8').read()
+    shown = dict(re.findall(r"key:'(\w+)', rate:'[\d.]+%', visits:'(\d+)'", html))
+    assert shown == {t['key']: str(t['min_visits']) for t in lv.TIERS if t['min_visits']}

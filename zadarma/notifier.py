@@ -502,16 +502,12 @@ def fmt_post_visit(appt):
                         # Tier progress
                         next_name = tier.get('next_name')
                         if next_name:
-                            visits = tier.get('visits', 0)
-                            redeems = tier.get('redeems', 0)
-                            next_visits = tier.get('next_visits', 0)
-                            next_redeems = tier.get('next_redeems', 0)
-                            visits_left = max(next_visits - visits, 0)
-                            redeems_left = max(next_redeems - redeems, 0)
-                            if visits_left > 0 and redeems_left > 0:
-                                v_word = 'візит' if visits_left == 1 else ('візити' if visits_left < 5 else 'візитів')
-                                r_word = 'зняття' if redeems_left == 1 else ('зняття' if redeems_left < 5 else 'знять')
-                                cashback_line += '\n🏆 {} → {}: ще {} {} або {} {}'.format(tier_name, next_name, visits_left, v_word, redeems_left, r_word)
+                            visits_left = max((tier.get('next_visits') or 0) - tier.get('visits', 0), 0)
+                            if visits_left > 0:
+                                n = visits_left % 100
+                                v_word = 'візит' if n % 10 == 1 and n != 11 else (
+                                    'візити' if 2 <= n % 10 <= 4 and not 12 <= n <= 14 else 'візитів')
+                                cashback_line += '\n🏆 {} → {}: ще {} {}'.format(tier_name, next_name, visits_left, v_word)
 
                         cashback_line += '\n\nБаланс: {:.0f} грн'.format(total)
                     except Exception:

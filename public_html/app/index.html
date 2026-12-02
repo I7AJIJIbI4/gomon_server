@@ -4957,7 +4957,7 @@ var _notifTypes = [
     {key:'cashback_accrued',label:'Кешбек нараховано',channels:'Push',
      tpl:'Push: Дякуємо за візит! Кешбек нараховано! Залиште відгук'},
     {key:'cashback_redeemed',label:'Кешбек списано',channels:'Push + TG + SMS',
-     tpl:'TG: ✅ {first_name}, списано {amount} грн кешбеку. Залишок: {total} грн\n[якщо підвищення рівня] 🎉 Вітаємо! Рівень підвищено до {tier}! Кешбек {rate}%\nSMS: те саме без emoji'},
+     tpl:'TG: ✅ {first_name}, списано {amount} грн кешбеку. Залишок: {total} грн\nSMS: те саме без emoji'},
     {key:'cashback_500',label:'Кешбек 500 грн досягнуто',channels:'Push',
      tpl:'Push: Ваш кешбек готовий до списання! Баланс {total} грн. Оберіть процедуру і зверніться до лікаря'},
     {key:'tier_upgrade',label:'Підвищення рівня лояльності',channels:'Push + TG + SMS',
@@ -5652,16 +5652,16 @@ function _showTierInfo() {
   sheet.style.cssText = 'background:var(--bg2);border-radius:16px;max-width:380px;width:100%;padding:20px;position:relative';
 
   var tiers = [
-    {name:'Старт', key:'start', rate:'3.0%', visits:'—', redeems:'—', color:'var(--text3)', icon:'○'},
-    {name:'Срібло', key:'silver', rate:'3.3%', visits:'10', redeems:'1 виведення', color:'#a8a8a8', icon:'◈'},
-    {name:'Золото', key:'gold', rate:'3.6%', visits:'30', redeems:'3 виведення', color:'var(--gold)', icon:'◆'},
-    {name:'Платина', key:'platinum', rate:'4.0%', visits:'50', redeems:'7 виведень', color:'#7eb8d8', icon:'✦'},
+    {name:'Старт', key:'start', rate:'3.0%', visits:'—', color:'var(--text3)', icon:'○'},
+    {name:'Срібло', key:'silver', rate:'3.3%', visits:'20', color:'#a8a8a8', icon:'◈'},
+    {name:'Золото', key:'gold', rate:'3.6%', visits:'60', color:'var(--gold)', icon:'◆'},
+    {name:'Платина', key:'platinum', rate:'4.0%', visits:'100', color:'#7eb8d8', icon:'✦'},
   ];
 
   var currentKey = (window._lastTierKey || 'start');
   var html = '<button class="modal-close" onclick="this.closest(\'[style*=fixed]\').remove()">&times;</button>';
   html += '<h3 style="font-family:var(--serif);color:var(--gold-pale);margin:0 0 16px;font-weight:400">Програма лояльності</h3>';
-  html += '<p style="font-size:12px;color:var(--text3);margin-bottom:14px">Підвищуйте рівень — збільшуйте кешбек. Рівень визначається кількістю візитів або виведень кешбеку.</p>';
+  html += '<p style="font-size:12px;color:var(--text3);margin-bottom:14px">Підвищуйте рівень — збільшуйте кешбек. Рівень визначається кількістю візитів.</p>';
 
   tiers.forEach(function(t) {
     var isCurrent = t.key === currentKey;
@@ -5679,7 +5679,7 @@ function _showTierInfo() {
     if (t.key === 'start') {
       html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;padding-left:24px">Реєстрація в додатку</div>';
     } else {
-      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;padding-left:24px">' + t.visits + ' візитів або ' + t.redeems + ' кешбеку</div>';
+      html += '<div style="font-size:11px;color:var(--text3);margin-top:4px;padding-left:24px">' + t.visits + ' візитів</div>';
     }
     html += '</div>';
   });

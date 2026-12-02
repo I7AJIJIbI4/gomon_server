@@ -5519,23 +5519,9 @@ def admin_cashback_redeem():
     # Гроші вже списано (commit вище) — далі лише рівень лояльності й повідомлення.
     # Їхній збій не має перетворювати проведене списання на 500: адмін вирішить,
     # що не вийшло, натисне ще раз і спише вдруге (виявлено 04.11.2026).
+    # Рівень від списань не залежить (з 02.12.2026) — лише повідомлення.
     try:
-        # Check tier upgrade after redeem
-        tier_after = _get_client_tier(phone)
-        tier_before_key = None
-        # Estimate tier before this redeem (one less redeem)
-        from loyalty import TIERS
-        redeems_before = max((tier_after.get('redeems', 1)) - 1, 0)
-        visits = tier_after.get('visits', 0)
-        tier_before = TIERS[0]
-        for t in TIERS:
-            if visits >= t['min_visits'] or redeems_before >= t['min_redeems']:
-                tier_before = t
-            else:
-                break
-        tier_upgraded = tier_after['key'] != tier_before['key']
-
-        # Notify client about cashback redemption + tier upgrade (background)
+        # Notify client about cashback redemption (background)
         import threading
         def _notify_redeem():
             try:
@@ -5543,13 +5529,8 @@ def admin_cashback_redeem():
                 fname = _first_name(None, phone=phone)
                 tg_text = '✅ {}, списано {:.0f} грн кешбеку. Залишок: {:.0f} грн'.format(fname, amount, new_total)
                 sms_text = '{}, списано {:.0f} грн кешбеку. Залишок: {:.0f} грн'.format(fname, amount, new_total)
-                if tier_upgraded:
-                    tg_text += '\n\n🎉 Вітаємо! Ваш рівень підвищено до {}! Тепер ваш кешбек — {:.1f}%'.format(
-                        tier_after['name'], tier_after['rate'] * 100)
-                    sms_text += '\nВітаємо! Ваш рівень підвищено до {}! Тепер ваш кешбек — {:.1f}%'.format(
-                        tier_after['name'], tier_after['rate'] * 100)
                 notify_client(phone, tg_text, sms_text,
-                    push_title='Рівень {}!'.format(tier_after['name']) if tier_upgraded else 'Кешбек списано',
+                    push_title='Кешбек списано',
                     push_body='Списано {:.0f} грн. Залишок: {:.0f} грн'.format(amount, new_total),
                     push_tag='cashback_redeem', push_url='/app/#home')
             except Exception as e:

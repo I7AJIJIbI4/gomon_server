@@ -215,17 +215,10 @@ def _accrue_cashback(appt):
         logger.info('    cashback +{} UAH ({:.1f}% of {} for {})'.format(cashback_amount, rate * 100, price, procedure))
         # Check if tier upgraded after this visit
         try:
-            from loyalty import get_client_tier, TIERS
+            from loyalty import get_client_tier, tier_for_visits
             tier = get_client_tier(phone)
             # Compare with tier BEFORE this visit (one less visit)
-            visits_before = max(tier.get('visits', 1) - 1, 0)
-            redeems = tier.get('redeems', 0)
-            tier_before = TIERS[0]
-            for t in TIERS:
-                if visits_before >= t['min_visits'] or redeems >= t['min_redeems']:
-                    tier_before = t
-                else:
-                    break
+            tier_before = tier_for_visits(max(tier.get('visits', 1) - 1, 0))
             if tier['key'] != tier_before['key']:
                 logger.info('    TIER UPGRADE: {} → {} for {}'.format(tier_before['name'], tier['name'], phone))
                 import threading
