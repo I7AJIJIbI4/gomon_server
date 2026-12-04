@@ -143,27 +143,84 @@ def test_short_history_ignores_an_inflated_visits_count():
     assert lv.completed_visits(json.dumps(entries), visits_count=12, now=NOW) == 0
 
 
-def test_tier_uses_completed_visits(tmp_path, frozen_kyiv):
-    """Глухова: 50 записів, з них 2 скасовані й 1 завтрашній — 47 візитів."""
+def _tier_db(tmp_path, entries, visits_count, first_login):
+    """users.db з одним клієнтом + otp_sessions.db з app_logins (або без входу)."""
     import json
     db = str(tmp_path / 'users.db')
     conn = sqlite3.connect(db)
-    conn.executescript(
-        'CREATE TABLE clients (phone TEXT, visits_count INT, services_json TEXT);'
-        'CREATE TABLE deposit_deductions (phone TEXT, amount REAL, reason TEXT);')
-    entries = [{'date': '2026-{:02d}-{:02d}'.format(1 + i // 28, 1 + i % 28), 'hour': 10,
-                'status': 'CONFIRMED_BY_CLIENT'} for i in range(47)]
-    entries += [{'date': '2026-11-20', 'hour': 10, 'status': 'CANCELLED'},
-                {'date': '2026-11-21', 'hour': 10, 'status': 'CANCELLED'},
-                {'date': '2026-12-03', 'hour': 10, 'status': 'CONFIRMED_BY_CLIENT'}]
-    conn.execute('INSERT INTO clients VALUES (?, 50, ?)', (PHONE, json.dumps(entries)))
+    conn.execute('CREATE TABLE clients (phone TEXT, visits_count INT, services_json TEXT)')
+    conn.execute('INSERT INTO clients VALUES (?, ?, ?)', (PHONE, visits_count, json.dumps(entries)))
     conn.commit()
     conn.close()
-    frozen_kyiv('2026-12-02 12:00')
+    otp = str(tmp_path / 'otp_sessions.db')
+    conn = sqlite3.connect(otp)
+    conn.execute('CREATE TABLE app_logins (phone TEXT PRIMARY KEY, first_login TEXT, last_login TEXT)')
+    if first_login:
+        conn.execute('INSERT INTO app_logins VALUES (?, ?, ?)', (PHONE, first_login, first_login))
+    conn.commit()
+    conn.close()
     lv = load_real('loyalty_tier_db', 'loyalty.py', db_path=db)
+    lv.OTP_DB_PATH = otp
+    return lv
+
+
+def _visits(n, start_month=1):
+    return [{'date': '2026-{:02d}-{:02d}'.format(start_month + i // 28, 1 + i % 28), 'hour': 10,
+             'status': 'CONFIRMED_BY_CLIENT'} for i in range(n)]
+
+
+def test_tier_uses_completed_visits(tmp_path, frozen_kyiv):
+    """Глухова: 50 записів, з них 2 скасовані й 1 завтрашній — 47 візитів."""
+    entries = _visits(47) + [
+        {'date': '2026-11-20', 'hour': 10, 'status': 'CANCELLED'},
+        {'date': '2026-11-21', 'hour': 10, 'status': 'CANCELLED'},
+        {'date': '2026-12-03', 'hour': 10, 'status': 'CONFIRMED_BY_CLIENT'}]
+    frozen_kyiv('2026-12-02 12:00')
+    lv = _tier_db(tmp_path, entries, 50, '2025-12-31 09:00:00')
     tier = lv.get_client_tier(PHONE)
     assert tier['visits'] == 47
     assert tier['key'] == 'silver'      # Золото — з 60 візитів (з 02.12.2026)
+
+
+# ── 4. рівень — лише клієнтам додатку, з дня першого входу (02.12.2026) ──────
+
+def test_client_who_never_logged_in_stays_on_start(tmp_path, frozen_kyiv):
+    frozen_kyiv('2026-12-02 12:00')
+    lv = _tier_db(tmp_path, _visits(47), 47, None)
+    tier = lv.get_client_tier(PHONE)
+    assert (tier['key'], tier['visits']) == ('start', 0)
+
+
+def test_visits_before_the_first_login_do_not_count(tmp_path, frozen_kyiv):
+    """28 візитів у січні, 25 від лютого; додаток — з 1 лютого: рахуємо 25."""
+    frozen_kyiv('2026-12-02 12:00')
+    lv = _tier_db(tmp_path, _visits(53), 53, '2026-02-01 18:30:00')
+    tier = lv.get_client_tier(PHONE)
+    assert tier['visits'] == 25
+    assert tier['key'] == 'silver'
+
+
+def test_visit_on_the_day_of_the_first_login_counts(tmp_path, frozen_kyiv):
+    """Встановила додаток на візиті: вхід о 10:40, візит о 10:00 того ж дня."""
+    frozen_kyiv('2026-12-02 12:00')
+    entries = [{'date': '2026-11-10', 'hour': 10, 'status': 'CONFIRMED_BY_CLIENT'},
+               {'date': '2026-11-09', 'hour': 10, 'status': 'CONFIRMED_BY_CLIENT'}]
+    lv = _tier_db(tmp_path, entries, 2, '2026-11-10T10:40:00')     # формат з 'T' теж є
+    assert lv.get_client_tier(PHONE)['visits'] == 1
+
+
+def test_old_visits_beyond_the_cap_do_not_count_after_login(tmp_path, frozen_kyiv):
+    """services_json урізаний до 50, visits_count=80: 30 старіших — до входу, не рахуємо."""
+    frozen_kyiv('2026-12-02 12:00')
+    lv = _tier_db(tmp_path, _visits(50), 80, '2025-06-01 10:00:00')
+    assert lv.get_client_tier(PHONE)['visits'] == 50
+
+
+def test_missing_app_logins_table_means_start(tmp_path, frozen_kyiv):
+    frozen_kyiv('2026-12-02 12:00')
+    lv = _tier_db(tmp_path, _visits(30), 30, None)
+    lv.OTP_DB_PATH = str(tmp_path / 'no_such_dir' / 'otp.db')
+    assert lv.get_client_tier(PHONE)['key'] == 'start'
 
 
 def test_visit_thresholds_doubled_and_app_table_matches():

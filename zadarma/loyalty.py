@@ -17,6 +17,7 @@ import json
 import sqlite3
 
 DB_PATH = '/home/gomoncli/zadarma/users.db'
+OTP_DB_PATH = '/home/gomoncli/zadarma/otp_sessions.db'   # app_logins
 
 TIERS = [
     {'name': 'Старт',   'key': 'start',    'min_visits': 0,   'rate': 0.030,
@@ -43,11 +44,14 @@ DEAD_STATUSES = ('CANCELLED', 'CANCELED', 'CANCEL', 'ANNULLED', 'REJECTED', 'NO_
 SERVICES_CAP = 50   # sync_appointments зберігає лише 50 найновіших записів
 
 
-def completed_visits(services_json, visits_count=0, now=None):
+def completed_visits(services_json, visits_count=0, now=None, since=None):
     """Візити, що вже відбулися: без скасованих і без майбутніх (01.12.2026).
     Раніше рівень брав clients.visits_count, а той рахує й скасовані, й ще не
     настали записи. Якщо services_json урізаний до 50, старіші візити поза ним
-    беремо з visits_count (їхнього статусу ми вже не знаємо)."""
+    беремо з visits_count (їхнього статусу ми вже не знаємо).
+
+    since='YYYY-MM-DD' — лише візити з цієї дати (включно); тоді старіші за
+    урізаний services_json не додаються: вони точно раніші."""
     try:
         entries = json.loads(services_json or '[]')
     except (ValueError, TypeError):
@@ -65,10 +69,12 @@ def completed_visits(services_json, visits_count=0, now=None):
                                             int(e.get('minute') or 0))
         except (ValueError, TypeError):
             key = '{} 00:00'.format(e.get('date') or '')
+        if since and (e.get('date') or '') < since:
+            continue
         if e.get('date') and key <= now_key:
             done += 1
     older = 0
-    if len(entries) >= SERVICES_CAP:
+    if not since and len(entries) >= SERVICES_CAP:
         older = max((visits_count or 0) - len(entries), 0)
     return done + older
 
@@ -82,18 +88,40 @@ def tier_for_visits(visits):
     return current
 
 
+def app_first_login(phone):
+    """Дата першого входу в додаток ('YYYY-MM-DD') з app_logins, інакше None.
+    first_login записаний у різних форматах (з 'T' і без), тож беремо лише дату."""
+    conn = None
+    try:
+        conn = sqlite3.connect(OTP_DB_PATH, timeout=5)
+        row = conn.execute('SELECT first_login FROM app_logins WHERE phone=?', (phone,)).fetchone()
+    except sqlite3.Error:
+        row = None
+    finally:
+        if conn is not None:
+            conn.close()
+    if not row or not row[0]:
+        return None
+    return row[0][:10]
+
+
 def get_client_tier(phone):
     """Determine client loyalty tier.
     Returns dict: name, key, rate, next_name, next_visits, visits
+
+    Рівень — лише клієнтам додатку і лише за візитами від дня першого входу
+    (02.12.2026). Хто не входив — Старт, 0 візитів. Візит у день першого входу
+    рахується: клієнти часто встановлюють додаток просто на візиті.
     """
     phone = _normalize_phone(phone)
     visits = 0
-    if phone:
+    since = app_first_login(phone) if phone else None
+    if since:
         conn = sqlite3.connect(DB_PATH, timeout=5)
         try:
             row = conn.execute("SELECT visits_count, services_json FROM clients WHERE phone=?",
                                (phone,)).fetchone()
-            visits = completed_visits(row[1], row[0]) if row else 0
+            visits = completed_visits(row[1], row[0], since=since) if row else 0
         finally:
             conn.close()
 
