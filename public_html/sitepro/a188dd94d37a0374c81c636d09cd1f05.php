@@ -268,7 +268,7 @@
     --overlay-black: rgba(0,0,0,0.92); --overlay-deal: rgba(0,0,0,0.75);
     --nav-scrolled: rgba(26,22,18,0.95);
     --hero-grad-1: #1A1612; --hero-grad-2: #0F0D0A;
-    --hero-ornament: rgba(184,149,90,0.14); --hero-ornament-inner: rgba(184,149,90,0.11); --hero-ornament-core: rgba(184,149,90,0.07);
+    --hero-ornament: rgba(184,149,90,0.14); --hero-ornament-inner: rgba(184,149,90,0.11);
     --deal-card-bg: #1a1612; --deal-title-color: #f7f3ee; --deal-desc-color: #c8bfb2;
     --deal-note-color: #8a7f74; --deal-sub-color: #6a6460;
     --price-note-bg: rgba(184,149,90,0.06); --price-note-border: rgba(184,149,90,0.25);
@@ -296,7 +296,7 @@
       --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
       --nav-scrolled: rgba(245,240,232,0.95);
       --hero-grad-1: #F5F0E8; --hero-grad-2: #EDE7DC;
-      --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12); --hero-ornament-core: rgba(122,94,40,0.08);
+      --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12);
       --deal-card-bg: #F0EBE2; --deal-title-color: #1E1A14; --deal-desc-color: #5C5347;
       --deal-note-color: #8A7F74; --deal-sub-color: #9A9088;
       --price-note-bg: rgba(122,94,40,0.06); --price-note-border: rgba(122,94,40,0.25);
@@ -325,7 +325,7 @@
     --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
     --nav-scrolled: rgba(245,240,232,0.95);
     --hero-grad-1: #F5F0E8; --hero-grad-2: #EDE7DC;
-    --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12); --hero-ornament-core: rgba(122,94,40,0.08);
+    --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12);
     --deal-card-bg: #F0EBE2; --deal-title-color: #1E1A14; --deal-desc-color: #5C5347;
     --deal-note-color: #8A7F74; --deal-sub-color: #9A9088;
     --price-note-bg: rgba(122,94,40,0.06); --price-note-border: rgba(122,94,40,0.25);
@@ -365,8 +365,7 @@
   .hero-ornament svg { width: 100%; height: 100%; }
   .hero-ornament .orn-outer { fill: none; stroke: var(--hero-ornament); stroke-width: 0.15; }
   .hero-ornament .orn-mid { fill: none; stroke: var(--hero-ornament-inner); stroke-width: 0.1; stroke-dasharray: 1 1.5; }
-  .hero-ornament .orn-inner { fill: none; stroke: var(--hero-ornament-core); stroke-width: 0.1; }
-  @media (max-width: 480px) { .hero-ornament .orn-outer { stroke-width: 0.3; } .hero-ornament .orn-mid { stroke-width: 0.2; } .hero-ornament .orn-inner { stroke-width: 0.2; } }
+  @media (max-width: 480px) { .hero-ornament .orn-outer { stroke-width: 0.3; } .hero-ornament .orn-mid { stroke-width: 0.2; } }
   @keyframes ornamentPulse { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 50% { transform: translate(-50%,-50%) scale(1.02); opacity: .8; } }
   .hero-content { position: relative; z-index: 1; max-width: 700px; }
   .hero-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2.5vw, 19px); font-style: italic; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.03em; margin-bottom: 20px; animation: heroRise 0.8s 0.1s ease both; }
@@ -678,7 +677,7 @@
   <div class="hero-bg"></div>
   <div class="hero-grain"></div>
   <div class="hero-line-top"></div>
-  <div class="hero-ornament"><svg viewBox="0 0 56 56" fill="none"><circle class="orn-outer" cx="28" cy="28" r="27"/><circle class="orn-mid" cx="28" cy="28" r="23.5"/><circle class="orn-inner" cx="28" cy="28" r="20"/></svg></div>
+  <div class="hero-ornament"><svg viewBox="0 0 56 56" fill="none"><circle class="orn-outer" cx="28" cy="28" r="27"/><circle class="orn-mid" cx="28" cy="28" r="23.5"/></svg></div>
   <div class="hero-content">
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Косметолог Черкаси — Dr. Gomon Cosmetology | Ін'єкційна та апаратна косметологія, чистка обличчя, контурна пластика губ, біоревіталізація, масаж обличчя та тіла, відбілювання зубів</h1>
     <p class="hero-tagline">Краса — коли відчуваєш себе собою.</p>
