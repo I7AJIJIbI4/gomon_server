@@ -173,6 +173,13 @@ def _send_drug_buttons(tg_id, appts, date_str):
         client_name = a.get('client_name', '')
         if not client_phone:
             continue
+        # Кешбек — лише клієнтам додатку: не просимо лікарку підтверджувати ціну
+        # для того, кому нарахування однаково буде пропущено (04.12.2026)
+        from app_users import is_app_user
+        if not is_app_user(client_phone, otp_db='/home/gomoncli/zadarma/otp_sessions.db',
+                           users_db=DB_PATH):
+            logger.info('Drug buttons skip (not an app user): {} {}'.format(client_phone, procedure))
+            continue
 
         drugs = []
         if status == 'needs_drug':
