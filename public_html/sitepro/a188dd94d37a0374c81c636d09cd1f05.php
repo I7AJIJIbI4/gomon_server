@@ -340,6 +340,11 @@
   html[data-theme="light"]::-webkit-scrollbar-thumb{background:rgba(122,94,40,0.25)}
   html { scroll-behavior: smooth; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(201,169,110,0.3) transparent; }
   html::-webkit-scrollbar { width: 8px; }
+  /* Відкритий попап блокує прокрутку сторінки. Через overflow-x: hidden на html
+     прокручується html, а не body, тож body.style.overflow='hidden' (меню, послуги,
+     фото, чат GomonAI) сторінку не зупиняв: фон їхав під розмитим попапом і гальмував. */
+  html:has(> body[style*="overflow: hidden"]), html:has(.deal-modal-overlay.open) { overflow: hidden; scrollbar-gutter: stable; }
+  .service-modal { overscroll-behavior: contain; }
   html::-webkit-scrollbar-track { background: transparent; }
   html::-webkit-scrollbar-thumb { background: rgba(201,169,110,0.3); border-radius: 4px; }
   html::-webkit-scrollbar-thumb:hover { background: rgba(201,169,110,0.5); }
