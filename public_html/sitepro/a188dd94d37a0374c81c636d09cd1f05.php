@@ -263,7 +263,7 @@
     --gold-glow-bg: rgba(184,149,90,0.04); --gold-glow-md: rgba(184,149,90,0.08);
     --gold-icon: rgba(184,149,90,0.6); --gold-icon-border: rgba(184,149,90,0.25);
     --gold-num: rgba(184,149,90,0.06); --gold-tag: rgba(184,149,90,0.7);
-    --gold-more: rgba(184,149,90,0.5); --gold-modal-num: rgba(184,149,90,0.45);
+    --gold-more: rgba(184,149,90,0.85); --gold-modal-num: rgba(184,149,90,0.45);
     --overlay-dark: rgba(15,13,10,0.97); --overlay-modal: rgba(14,12,10,0.78);
     --overlay-black: rgba(0,0,0,0.92); --overlay-deal: rgba(0,0,0,0.75);
     --nav-scrolled: rgba(26,22,18,0.95);
@@ -291,7 +291,7 @@
       --gold-glow-bg: rgba(122,94,40,0.05); --gold-glow-md: rgba(122,94,40,0.08);
       --gold-icon: rgba(122,94,40,0.7); --gold-icon-border: rgba(122,94,40,0.3);
       --gold-num: rgba(122,94,40,0.07); --gold-tag: rgba(122,94,40,0.8);
-      --gold-more: rgba(122,94,40,0.55); --gold-modal-num: rgba(122,94,40,0.5);
+      --gold-more: rgba(122,94,40,0.9); --gold-modal-num: rgba(122,94,40,0.5);
       --overlay-dark: rgba(245,240,232,0.97); --overlay-modal: rgba(245,240,232,0.85);
       --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
       --nav-scrolled: rgba(245,240,232,0.95);
@@ -320,7 +320,7 @@
     --gold-glow-bg: rgba(122,94,40,0.05); --gold-glow-md: rgba(122,94,40,0.08);
     --gold-icon: rgba(122,94,40,0.7); --gold-icon-border: rgba(122,94,40,0.3);
     --gold-num: rgba(122,94,40,0.07); --gold-tag: rgba(122,94,40,0.8);
-    --gold-more: rgba(122,94,40,0.55); --gold-modal-num: rgba(122,94,40,0.5);
+    --gold-more: rgba(122,94,40,0.9); --gold-modal-num: rgba(122,94,40,0.5);
     --overlay-dark: rgba(245,240,232,0.97); --overlay-modal: rgba(245,240,232,0.85);
     --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
     --nav-scrolled: rgba(245,240,232,0.95);
@@ -366,7 +366,7 @@
   @keyframes ornamentRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .hero-content { position: relative; z-index: 1; max-width: 700px; }
   .hero-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2.5vw, 19px); font-style: italic; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.03em; margin-bottom: 20px; animation: heroRise 0.8s 0.1s ease both; }
-  .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; animation: heroRise 0.8s 0.2s ease both; }
+  .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; animation: heroRise 0.8s 0.2s ease both; }
   @media (max-width: 480px) { .hero-eyebrow .mob-br { display: block; } }
   .hero-eyebrow .mob-br { display: none; }
   .hero-logo { width: clamp(200px, 50vw, 340px); height: auto; margin: 0 auto 0; display: block; filter: var(--logo-filter); animation: heroRise 0.8s 0.4s ease both; }
@@ -380,7 +380,7 @@
   .btn-outline:hover { background: var(--gold-glow-md); border-color: var(--gold-light); transform: translateY(-2px); }
   .btn svg { flex-shrink: 0; }
   .location-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); margin-bottom: 60px; animation: heroRise 0.8s 1.2s ease both; }
-  @media (max-width: 480px) { .hero-desc { margin-bottom: 20px; font-size: 15px; } .hero-divider { margin: -35px auto 20px; width: 44px; } .location-tag { margin-bottom: 24px; } }
+  @media (max-width: 480px) { .hero-desc { margin-bottom: 20px; font-size: 16px; font-weight: 400; } .hero-divider { margin: -35px auto 20px; width: 44px; } .location-tag { margin-bottom: 24px; } }
   .location-tag::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
   /* ── TRUST BAR ── */
@@ -389,13 +389,13 @@
   .trust-inner { max-width: 900px; margin: 0 auto; display: flex; justify-content: center; gap: clamp(24px, 6vw, 80px); flex-wrap: wrap; }
   .trust-item { text-align: center; }
   .trust-num { font-family: 'Cormorant Garamond', serif; font-size: 37px; font-weight: 300; color: var(--gold-light); line-height: 1; }
-  .trust-label { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); margin-top: 4px; }
+  .trust-label { font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-light); margin-top: 4px; }
 
   /* ── SECTIONS ── */
   .section { padding: clamp(44px, 7vw, 80px) 24px; }
   @media (max-width: 480px) { .section { padding: 32px 20px; } }
   .section-inner { max-width: 960px; margin: 0 auto; }
-  .section-label { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .section-label { font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
   .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(37px, 6vw, 59px); font-weight: 300; line-height: 1.1; color: var(--cream); margin-bottom: 50px; }
   .section-title em { font-style: italic; color: var(--gold-light); }
 
@@ -415,9 +415,10 @@
   .deal-tile.featured { border-color: var(--border-gold-xl); }
   .deal-tile::after { content: ''; position: absolute; bottom: 0; right: 0; width: 80px; height: 80px; background: radial-gradient(circle at bottom right, rgba(184,149,90,0.07), transparent 70%); }
   .deal-tile:hover { border-color: rgba(184,149,90,0.4); background: var(--surface-card-hover); }
-  .deal-tag { font-size: 13px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; font-family: 'Jost', sans-serif; }
+  .deal-tag { font-size: 14px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; font-family: 'Jost', sans-serif; }
   .deal-title { font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 300; color: var(--cream); line-height: 1.3; margin-bottom: 10px; }
-  .deal-desc { font-size: 15px; color: var(--text-light); line-height: 1.6; }
+  .deal-desc { font-size: 16px; color: var(--text-light); line-height: 1.6; }
+  @media (min-width: 1024px) { .deal-desc { font-size: 17px; } }
   @media (max-width: 480px) { .deal-tile { width: 200px; padding: 20px 16px; } .deal-title { font-size: 17px; } }
 
   .promo-section { padding: clamp(28px, 5vw, 80px) 0; position: relative; }
@@ -444,9 +445,9 @@
   .service-card:hover .service-icon-wrap { border-color: rgba(184,149,90,0.55); background: rgba(184,149,90,0.05); color: rgba(184,149,90,1); }
   .service-icon { font-size: 14px; line-height: 1; }
   .service-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(17px, 2vw, 21px); font-weight: 400; color: var(--cream); line-height: 1.2; margin-bottom: 14px; letter-spacing: 0.01em; }
-  .service-more { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-more); font-family: 'Jost', sans-serif; transition: color 0.3s ease; }
+  .service-more { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-more); font-family: 'Jost', sans-serif; transition: color 0.3s ease; }
   .service-more::after { content: '→'; transition: transform 0.3s ease; display: inline-block; }
-  .service-card:hover .service-more { color: rgba(184,149,90,0.85); }
+  .service-card:hover .service-more { color: var(--gold); }
   .service-card:hover .service-more::after { transform: translateX(3px); }
   @media (max-width: 480px) { .services-grid { grid-template-columns: 1fr; } .service-card { padding: 24px 18px 22px; } .service-num { font-size: 64px; } }
 
@@ -556,7 +557,7 @@
   .location-block { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: start; }
   @media (max-width: 700px) { .location-block { grid-template-columns: 1fr; } }
   .location-info-group { margin-bottom: 28px; }
-  .location-info-label { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .location-info-label { font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
   .location-info-text { font-size: 18px; color: var(--cream); line-height: 1.7; font-weight: 300; }
   .location-landmarks { list-style: none; font-size: 16px; color: var(--text-light); line-height: 2.2; font-weight: 300; }
   .location-map { overflow: hidden; min-height: 300px; height: 100%; border-radius: 2px; border: 1px solid var(--border-gold); }
@@ -634,7 +635,7 @@
   .ai-section-title em { font-style: italic; color: var(--gold-light); }
   .ai-section-desc { color: var(--text-light); font-size: 17px; line-height: 1.7; margin-bottom: 32px; }
   .ai-section-btn { font-size: 15px; letter-spacing: 2px; padding: 16px 40px; display: inline-flex; align-items: center; gap: 10px; }
-  @media (max-width: 480px) { .ai-section { padding: 44px 16px 28px; } .ai-section-badge { font-size: 11px; padding: 6px 14px 6px 10px; margin-bottom: 16px; } .ai-section-sub { margin-bottom: 12px; } .ai-section-desc { font-size: 14px; margin-bottom: 24px; } }
+  @media (max-width: 480px) { .ai-section { padding: 44px 16px 28px; } .ai-section-badge { font-size: 11px; padding: 6px 14px 6px 10px; margin-bottom: 16px; } .ai-section-sub { margin-bottom: 12px; } .ai-section-desc { font-size: 16px; margin-bottom: 24px; } }
 
 </style>
 </head>
