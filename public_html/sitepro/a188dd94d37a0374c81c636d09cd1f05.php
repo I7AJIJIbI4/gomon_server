@@ -264,11 +264,11 @@
     --gold-icon: rgba(184,149,90,0.6); --gold-icon-border: rgba(184,149,90,0.25);
     --gold-num: rgba(184,149,90,0.06); --gold-tag: rgba(184,149,90,0.7);
     --gold-more: rgba(184,149,90,0.85); --gold-modal-num: rgba(184,149,90,0.45);
-    --overlay-dark: rgba(15,13,10,0.97); --overlay-modal: rgba(14,12,10,0.78);
+    --overlay-dark: rgb(15,13,10); --overlay-modal: rgba(14,12,10,0.88);
     --overlay-black: rgba(0,0,0,0.92); --overlay-deal: rgba(0,0,0,0.75);
     --nav-scrolled: rgba(26,22,18,0.95);
     --hero-grad-1: #1A1612; --hero-grad-2: #0F0D0A;
-    --hero-ornament: rgba(184,149,90,0.08); --hero-ornament-inner: rgba(184,149,90,0.05);
+    --hero-ornament: rgba(184,149,90,0.14); --hero-ornament-inner: rgba(184,149,90,0.11); --hero-ornament-core: rgba(184,149,90,0.07);
     --deal-card-bg: #1a1612; --deal-title-color: #f7f3ee; --deal-desc-color: #c8bfb2;
     --deal-note-color: #8a7f74; --deal-sub-color: #6a6460;
     --price-note-bg: rgba(184,149,90,0.06); --price-note-border: rgba(184,149,90,0.25);
@@ -292,11 +292,11 @@
       --gold-icon: rgba(122,94,40,0.7); --gold-icon-border: rgba(122,94,40,0.3);
       --gold-num: rgba(122,94,40,0.07); --gold-tag: rgba(122,94,40,0.8);
       --gold-more: rgba(122,94,40,0.9); --gold-modal-num: rgba(122,94,40,0.5);
-      --overlay-dark: rgba(245,240,232,0.97); --overlay-modal: rgba(245,240,232,0.85);
+      --overlay-dark: rgb(245,240,232); --overlay-modal: rgba(245,240,232,0.93);
       --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
       --nav-scrolled: rgba(245,240,232,0.95);
       --hero-grad-1: #F5F0E8; --hero-grad-2: #EDE7DC;
-      --hero-ornament: rgba(122,94,40,0.1); --hero-ornament-inner: rgba(122,94,40,0.06);
+      --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12); --hero-ornament-core: rgba(122,94,40,0.08);
       --deal-card-bg: #F0EBE2; --deal-title-color: #1E1A14; --deal-desc-color: #5C5347;
       --deal-note-color: #8A7F74; --deal-sub-color: #9A9088;
       --price-note-bg: rgba(122,94,40,0.06); --price-note-border: rgba(122,94,40,0.25);
@@ -321,11 +321,11 @@
     --gold-icon: rgba(122,94,40,0.7); --gold-icon-border: rgba(122,94,40,0.3);
     --gold-num: rgba(122,94,40,0.07); --gold-tag: rgba(122,94,40,0.8);
     --gold-more: rgba(122,94,40,0.9); --gold-modal-num: rgba(122,94,40,0.5);
-    --overlay-dark: rgba(245,240,232,0.97); --overlay-modal: rgba(245,240,232,0.85);
+    --overlay-dark: rgb(245,240,232); --overlay-modal: rgba(245,240,232,0.93);
     --overlay-black: rgba(245,240,232,0.95); --overlay-deal: rgba(245,240,232,0.82);
     --nav-scrolled: rgba(245,240,232,0.95);
     --hero-grad-1: #F5F0E8; --hero-grad-2: #EDE7DC;
-    --hero-ornament: rgba(122,94,40,0.1); --hero-ornament-inner: rgba(122,94,40,0.06);
+    --hero-ornament: rgba(122,94,40,0.16); --hero-ornament-inner: rgba(122,94,40,0.12); --hero-ornament-core: rgba(122,94,40,0.08);
     --deal-card-bg: #F0EBE2; --deal-title-color: #1E1A14; --deal-desc-color: #5C5347;
     --deal-note-color: #8A7F74; --deal-sub-color: #9A9088;
     --price-note-bg: rgba(122,94,40,0.06); --price-note-border: rgba(122,94,40,0.25);
@@ -364,11 +364,10 @@
   .hero-ornament { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(600px, 90vw); height: min(600px, 90vw); pointer-events: none; animation: ornamentPulse 12s ease-in-out infinite; }
   .hero-ornament svg { width: 100%; height: 100%; }
   .hero-ornament .orn-outer { fill: none; stroke: var(--hero-ornament); stroke-width: 0.15; }
-  .hero-ornament .orn-mid { fill: none; stroke: var(--hero-ornament-inner); stroke-width: 0.1; stroke-dasharray: 1 1.5; animation: ornamentRotate 120s linear infinite; transform-origin: center; }
-  .hero-ornament .orn-inner { display: none; }
-  @media (max-width: 480px) { .hero-ornament .orn-outer { stroke-width: 0.3; } .hero-ornament .orn-mid { stroke-width: 0.2; } }
+  .hero-ornament .orn-mid { fill: none; stroke: var(--hero-ornament-inner); stroke-width: 0.1; stroke-dasharray: 1 1.5; }
+  .hero-ornament .orn-inner { fill: none; stroke: var(--hero-ornament-core); stroke-width: 0.1; }
+  @media (max-width: 480px) { .hero-ornament .orn-outer { stroke-width: 0.3; } .hero-ornament .orn-mid { stroke-width: 0.2; } .hero-ornament .orn-inner { stroke-width: 0.2; } }
   @keyframes ornamentPulse { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 50% { transform: translate(-50%,-50%) scale(1.02); opacity: .8; } }
-  @keyframes ornamentRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .hero-content { position: relative; z-index: 1; max-width: 700px; }
   .hero-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 2.5vw, 19px); font-style: italic; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.03em; margin-bottom: 20px; animation: heroRise 0.8s 0.1s ease both; }
   .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; animation: heroRise 0.8s 0.2s ease both; }
@@ -457,7 +456,7 @@
   @media (max-width: 480px) { .services-grid { grid-template-columns: 1fr; } .service-card { padding: 24px 18px 22px; } .service-num { font-size: 64px; } }
 
   /* ── MODAL ── */
-  .service-modal-backdrop { position: fixed; inset: 0; background: var(--overlay-modal); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; display: flex; align-items: center; justify-content: center; }
+  .service-modal-backdrop { position: fixed; inset: 0; background: var(--overlay-modal); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; display: flex; align-items: center; justify-content: center; }
   .service-modal-backdrop.is-open { opacity: 1; pointer-events: all; }
   .service-modal { position: relative; width: min(640px, 92vw); background: var(--surface-modal); border: 1px solid var(--border-gold-lg); border-radius: 2px; padding: 40px clamp(24px, 5vw, 56px) 52px; max-height: 85vh; overflow-y: auto; transform: translateY(16px); opacity: 0; transition: transform 0.4s cubic-bezier(0.33,1,0.68,1), opacity 0.35s ease; }
   .service-modal-backdrop.is-open .service-modal { transform: translateY(0); opacity: 1; }
@@ -530,7 +529,7 @@
 
   /* ── BURGER NAV ── */
   .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; transition: background 0.4s ease, box-shadow 0.4s ease; }
-  .nav.scrolled { background: var(--nav-scrolled); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--border-gold-md); }
+  .nav.scrolled { background: var(--nav-scrolled); box-shadow: 0 1px 0 var(--border-gold-md); }
   .nav-logo { height: 32px; filter: var(--logo-filter-nav); opacity: 0.85; transition: opacity 0.3s; }
   .nav-logo:hover { opacity: 1; }
   .burger { width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; cursor: pointer; background: none; border: none; padding: 6px; z-index: 110; }
@@ -538,7 +537,7 @@
   .burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
   .burger.open span:nth-child(2) { opacity: 0; width: 0; }
   .burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-  .nav-overlay { position: fixed; inset: 0; z-index: 99; background: var(--overlay-dark); backdrop-filter: blur(20px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; padding: max(72px, calc(env(safe-area-inset-top,0px) + 60px)) 0 24px; overflow-y: auto; }
+  .nav-overlay { position: fixed; inset: 0; z-index: 99; background: var(--overlay-dark); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; padding: max(72px, calc(env(safe-area-inset-top,0px) + 60px)) 0 24px; overflow-y: auto; }
   .nav-overlay.open { opacity: 1; pointer-events: all; }
   .nav-link { font-family: 'Cormorant Garamond', serif; font-size: clamp(33px, 6vw, 53px); font-weight: 300; color: var(--cream); text-decoration: none; letter-spacing: 2px; padding: 10px 24px; position: relative; opacity: 0; transform: translateY(20px); transition: color 0.3s ease, opacity 0.4s ease, transform 0.4s ease; }
   .nav-overlay.open .nav-link { opacity: 1; transform: translateY(0); }
@@ -596,7 +595,7 @@
   .reveal-delay { transition-delay: 0.15s; }
   .promo-elfsight-wrap.reveal, .reviews-elfsight-wrap.reveal { opacity: 0; transform: translateY(20px) scale(0.99); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: 0.2s; }
   .promo-elfsight-wrap.reveal.visible, .reviews-elfsight-wrap.reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .hero-ornament { animation: none; } }
 
   /* ── LIGHTBOX ── */
   .lightbox { position: fixed; inset: 0; z-index: 1000; background: var(--overlay-black); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; cursor: zoom-out; }
@@ -679,7 +678,7 @@
   <div class="hero-bg"></div>
   <div class="hero-grain"></div>
   <div class="hero-line-top"></div>
-  <div class="hero-ornament"><svg viewBox="0 0 56 56" fill="none"><circle class="orn-outer" cx="28" cy="28" r="27"/><circle class="orn-mid" cx="28" cy="28" r="23.5"/></svg></div>
+  <div class="hero-ornament"><svg viewBox="0 0 56 56" fill="none"><circle class="orn-outer" cx="28" cy="28" r="27"/><circle class="orn-mid" cx="28" cy="28" r="23.5"/><circle class="orn-inner" cx="28" cy="28" r="20"/></svg></div>
   <div class="hero-content">
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Косметолог Черкаси — Dr. Gomon Cosmetology | Ін'єкційна та апаратна косметологія, чистка обличчя, контурна пластика губ, біоревіталізація, масаж обличчя та тіла, відбілювання зубів</h1>
     <p class="hero-tagline">Краса — коли відчуваєш себе собою.</p>
