@@ -579,6 +579,15 @@
   .reviews-top-left .section-label { margin-bottom: 12px; }
   .reviews-top-left .section-title { margin-bottom: 0; }
   @media (max-width: 700px) { .reviews-top { flex-direction: column; align-items: flex-start; gap: 20px; } }
+  /* Рядок Barb.ua під Google-відгуками — близнюк шапки віджета Elfsight (кольори, розміри, кнопка) */
+  .barb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 24px 0; padding: 24px; background: #1D1A16; border-radius: 8px; font-family: 'Roboto', 'Jost', sans-serif; font-size: 15px; color: #998F82; }
+  .barb-row-score { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .barb-row-stars { display: inline-flex; gap: 2px; order: -1; }
+  .barb-row-stars svg { width: 22px; height: 22px; fill: #CEB181; }
+  .barb-row b { color: #CEB181; font-weight: 700; }
+  .barb-row-btn { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 22px; border-radius: 24px; background: #CEB181; color: #111; font-size: 14px; font-weight: 600; text-decoration: none; transition: opacity .2s ease; }
+  .barb-row-btn:hover { opacity: .88; }
+  @media (max-width: 700px) { .barb-row { flex-direction: column; text-align: center; gap: 14px; } .barb-row-score { flex-direction: column; gap: 10px; } .barb-row-stars { order: 0; } }
 
   /* ── ELFSIGHT ── */
   .elfsight-app-cd23915c-80ed-4e4a-9a0d-95db9d9ff230 { max-width: 100%; overflow: hidden; }
@@ -840,6 +849,19 @@
       <div class="reviews-elfsight-wrap reveal reveal-delay">
         <div class="elfsight-app-cd23915c-80ed-4e4a-9a0d-95db9d9ff230" data-elfsight-app-lazy="false"></div>
       </div>
+    </div>
+    <?php include_once __DIR__ . '/barb_stats.php'; $barb = barb_stats(); ?>
+    <!-- Посилання для програми «Амбасадор Barb»: пряме, без nofollow, веде на анкету -->
+    <div class="barb-row reveal">
+      <span class="barb-row-score">
+        <?php if ($barb): ?>
+        <span><b><?= htmlspecialchars($barb['rating']) ?></b> з 10 на основі <?= (int)$barb['count'] ?> <?= barb_reviews_word((int)$barb['count']) ?></span>
+        <span class="barb-row-stars"><?php for ($i = 0; $i < 5; $i++): ?><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><?php endfor; ?></span>
+        <?php else: ?>
+        <span>Ще більше відгуків про нас</span>
+        <?php endif; ?>
+      </span>
+      <a class="barb-row-btn" href="https://barb.ua/uk/cherkassy/salon/drgomon" target="_blank" rel="noopener">Читати на Barb.ua</a>
     </div>
   </div>
 </section>

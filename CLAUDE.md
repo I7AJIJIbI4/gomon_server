@@ -79,6 +79,7 @@
 | `public_html/sitepro/a188dd94d37a0374c81c636d09cd1f05.php` | **Єдина сторінка сайту** (index). НЕ створювати додаткових сторінок! |
 | `public_html/sitepro/prices.php` | Повертає raw prices.json (origin-restricted) |
 | `public_html/sitepro/modal_prices.php` | **Трансформує prices.json** у формат `{1:[{title,rows}],...}` для модалок категорій послуг |
+| `public_html/sitepro/barb_stats.php` | Оцінка й кількість відгуків Barb.ua для рядка під Google-відгуками — з SVG-банера «Амбасадор Barb», кеш на добу в `/tmp/drgomon_barb_stats.json` (власник має бути `www-data`: файл від root PHP не перезапише). Barb недоступний — останнє значення; не сторінка, лише `include` з головної |
 
 ---
 
