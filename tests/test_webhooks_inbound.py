@@ -277,7 +277,7 @@ def test_ai_reply_is_queued_for_a_quiet_conversation(client, queued):
     sid = _sid()
     rv = client.post('/api/webhook/ig-ai-reply', json={'sender_id': sid, 'text': 'Привіт'})
     assert rv.get_json() == {'ok': True, 'queued': True}
-    assert queued == [(sid,)]
+    assert queued == [(sid, None)]      # повідомлень клієнта в базі ще немає
 
 
 def test_ai_reply_needs_sender_and_text(client, queued):
@@ -412,6 +412,63 @@ def test_anthropic_failure_sends_nothing(pwa, ai):
     ai['run'](sid)
     assert ai['sent'] == []
     assert _ai_rows(pwa, sid) == []
+
+
+# ── Дві відповіді на два швидкі повідомлення (14.12.2026) ───────────────────────
+# «Привіт» і «Зачинено» з різницею 2 с: кожне ставило свою відкладену відповідь, а
+# перевірка «нічого нового за 88 с» на межі вікна пропускала обидві — клієнтка
+# отримала дві відповіді в ту саму секунду.
+
+def _last_id(pwa, sid):
+    return _q(pwa, "SELECT MAX(id) FROM messages WHERE conversation_id=? AND is_from_admin=0",
+              ('ig_' + sid,))[0][0]
+
+
+def test_queue_remembers_the_message_that_queued_it(client, pwa, queued):
+    sid = _sid()
+    _client_wrote(pwa, sid, ago='-1 seconds', text='Привіт')
+    client.post('/api/webhook/ig-ai-reply', json={'sender_id': sid, 'text': 'Привіт'})
+    assert queued == [(sid, _last_id(pwa, sid))]
+
+
+def test_two_quick_messages_get_a_single_reply(pwa, ai, app):
+    sid = _sid()
+    _client_wrote(pwa, sid, ago='-95 seconds', text='Привіт')
+    first = _last_id(pwa, sid)
+    _client_wrote(pwa, sid, ago='-93 seconds', text='Зачинено')
+    second = _last_id(pwa, sid)
+    with app.app_context():
+        pwa._ig_process_reply(sid, last_id=first)     # черга «Привіт» — уже є новіше
+        pwa._ig_process_reply(sid, last_id=second)    # черга «Зачинено» — відповідає
+    assert ai['anthropic'] == 1
+    assert len(ai['sent']) == 1
+
+
+def test_ig_prompt_knows_today_but_not_the_schedule(pwa, ai, monkeypatch, frozen_kyiv):
+    """Бот не знав, який сьогодні день, і погодився з клієнткою, що студія зачинена."""
+    frozen_kyiv('2026-12-14 10:55')
+    seen = []
+    inner = requests.post
+
+    def _spy(url, headers=None, json=None, timeout=None, **kw):
+        if 'api.anthropic.com' in url:
+            seen.append(str(json.get('system')))
+        return inner(url, headers=headers, json=json, timeout=timeout, **kw)
+    monkeypatch.setattr(requests, 'post', _spy)
+    sid = _sid()
+    _client_wrote(pwa, sid)
+    ai['run'](sid)
+    assert seen and 'понеділок, 14.12.2026, 10:55 за Києвом' in seen[0]
+    assert 'Графіка роботи ти не знаєш' in seen[0]
+
+
+def test_shared_prompt_never_says_closed_and_escalates_a_locked_door():
+    import io
+    import os
+    text = io.open(os.path.join(os.path.dirname(__file__), '..', 'system_prompt.txt'),
+                   encoding='utf-8').read()
+    assert 'Ніколи не кажеш, що студія зачинена' in text
+    assert '«я під дверима»' in text and '<ESCALATE>' in text
 
 
 # ── WLaunch ───────────────────────────────────────────────────────────────────

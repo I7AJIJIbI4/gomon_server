@@ -894,6 +894,24 @@ def ig_message_webhook():
         return jsonify({'error': str(e)[:80]}), 500
 
 
+def _last_client_msg_id(conv_id):
+    """Номер останнього повідомлення клієнта в розмові (None, якщо не вдалось прочитати).
+    Відкладена AI-відповідь запам'ятовує його при постановці в чергу й відповідає лише
+    тоді, коли новіших повідомлень клієнта немає. Раніше перевірка «нічого за 88 с»
+    при двох повідомленнях з різницею 2 с пропускала обидві черги — дві відповіді
+    (IG, 14.12.2026)."""
+    try:
+        conn = sqlite3.connect(DB_PATH, timeout=5)
+        try:
+            row = conn.execute("SELECT MAX(id) FROM messages WHERE conversation_id=? AND is_from_admin=0",
+                               (conv_id,)).fetchone()
+        finally:
+            conn.close()
+        return row[0] if row else None
+    except Exception:
+        return None
+
+
 @app.route('/api/webhook/ig-ai-reply', methods=['POST'])
 def ig_ai_reply():
     """Queue delayed AI reply for Instagram DM. Returns immediately, processes in background after 30s."""
@@ -936,22 +954,32 @@ def ig_ai_reply():
 
     # Launch delayed reply in background thread (30s wait for user to finish typing)
     import threading
-    def _ig_delayed_reply(sid):
+    last_id = _last_client_msg_id('ig_{}'.format(sender_id))
+
+    def _ig_delayed_reply(sid, lid):
         import time as _time
         _time.sleep(90)
         try:
             with app.app_context():
-                _ig_process_reply(sid)
+                _ig_process_reply(sid, last_id=lid)
         except Exception as e:
             logger.error('IG delayed reply error for {}: {}'.format(sid, e))
-    t = threading.Thread(target=_ig_delayed_reply, args=(sender_id,), daemon=True)
+    t = threading.Thread(target=_ig_delayed_reply, args=(sender_id, last_id), daemon=True)
     t.start()
     return jsonify({'ok': True, 'queued': True})
 
 
-def _ig_process_reply(sender_id):
-    """Process IG AI reply after 30s delay. Checks for newer messages before responding."""
+def _ig_process_reply(sender_id, last_id=None):
+    """Process IG AI reply after the delay. Checks for newer messages before responding.
+    last_id — номер повідомлення, що поставило відповідь у чергу (див. _last_client_msg_id)."""
     conv_id = 'ig_{}'.format(sender_id)
+
+    # Клієнт дописав після цього повідомлення — відповість черга останнього
+    if last_id is not None:
+        newest = _last_client_msg_id(conv_id)
+        if newest is not None and newest > last_id:
+            logger.info('IG AI skipped (newer message queued its own reply): {}'.format(sender_id))
+            return
 
     # Check if user sent more messages during the 30s wait — if so, skip (next webhook will trigger)
     try:
@@ -961,7 +989,7 @@ def _ig_process_reply(sender_id):
             "AND created_at > datetime('now', '-88 seconds')",
             (conv_id,)).fetchone()
         conn_check.close()
-        if recent and recent[0] > 0:
+        if last_id is None and recent and recent[0] > 0:
             logger.info('IG AI skipped (user still typing): {}'.format(sender_id))
             return
     except Exception:
@@ -1028,6 +1056,12 @@ def _ig_process_reply(sender_id):
                     kyiv_now().strftime('%Y-%m-%d'), '\n'.join(_gap_lines))
         except Exception:
             pass
+
+        try:
+            from tz_utils import kyiv_now_prompt
+            system_prompt += kyiv_now_prompt()
+        except Exception as _ne:
+            logger.warning('IG now block error: {}'.format(_ne))
 
         # Client context: resolve IG sender → phone → appointments
         try:

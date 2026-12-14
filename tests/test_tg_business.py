@@ -430,3 +430,52 @@ def test_empty_model_reply_gives_client_a_handoff_and_escalates(monkeypatch):
 
     assert '<ESCALATE>' in reply
     assert reply.replace('<ESCALATE>', '').strip() == _tgbiz.NO_TEXT_HANDOFF
+
+
+# ── Дві відповіді на два швидкі повідомлення (14.12.2026) ─────────────────────
+# Повідомлення приходять пачкою з getUpdates; перевірка «нічого нового за 88 с»
+# на межі вікна пропускала обидва потоки. Тепер потік відповідає, лише якщо після
+# його повідомлення клієнт нічого не дописав.
+
+def _client_msg(conv, text):
+    c = _conn()
+    cur = c.execute("INSERT INTO messages (conversation_id, sender_id, platform, content, is_from_admin)"
+                    " VALUES (?, 'u1', 'telegram', ?, 0)", (conv, text))
+    c.commit()
+    rid = cur.lastrowid
+    c.close()
+    return rid
+
+
+def test_only_the_last_message_thread_replies(monkeypatch):
+    chat_id = '700000777'
+    conv = 'tg_' + chat_id
+    first = _client_msg(conv, 'Привіт')
+    second = _client_msg(conv, 'Зачинено')
+    assert _tgbiz._last_client_msg_id(conv) == second
+
+    asked = []
+    monkeypatch.setattr(_tgbiz.time, 'sleep', lambda s: None)
+    monkeypatch.setattr(_tgbiz, '_check_ai_should_reply',
+                        lambda conv_id, cid: asked.append(conv_id) or (False, 'muted'))
+    _tgbiz.handle_ai_reply(chat_id, 'biz1', last_id=first)
+    assert asked == [], 'потік першого повідомлення не мав відповідати'
+    _tgbiz.handle_ai_reply(chat_id, 'biz1', last_id=second)
+    assert asked == [conv]
+
+
+def test_tg_prompt_has_today(frozen_kyiv, monkeypatch):
+    monkeypatch.setattr(_tgbiz, 'SYSTEM_PROMPT_FILE',
+                        os.path.join(os.path.dirname(__file__), '..', 'system_prompt.txt'))
+    monkeypatch.setattr(_tgbiz, 'get_free_gaps_today', lambda spec: None, raising=False)
+    frozen_kyiv('2026-12-14 10:55')
+    prompt = _tgbiz._build_system_prompt()
+    assert 'понеділок, 14.12.2026, 10:55 за Києвом' in prompt
+    assert 'Графіка роботи ти не знаєш' in prompt
+
+
+def test_now_block_weekdays():
+    import datetime
+    from tz_utils import kyiv_now_prompt
+    assert 'неділя, 13.12.2026, 21:05' in kyiv_now_prompt(datetime.datetime(2026, 12, 13, 21, 5))
+    assert "п'ятниця, 18.12.2026" in kyiv_now_prompt(datetime.datetime(2026, 12, 18, 9, 0))
