@@ -46,6 +46,7 @@ WLAUNCH_SERVICES = [
     'Моделювання всього тіла', 'Моделювання окремої ділянки',
     'Онлайн-консультація', 'Офлайн-консультація',
     'Пресотерапія «Легкість тіла»', 'Підліткова делікатна чистка',
+    'Колагеностимуляція',   # створено 25.11.2026
 ]
 
 
@@ -155,22 +156,18 @@ class TestServiceMappingWorks:
 
 # ── 2. Чого НЕ записати — і що при цьому нічого не створюється ────────────────
 
-#: Процедури прайсу, які станом на 25.10.2026 не мапляться на жодну послугу
-#: WLaunch. Для кожної в WLaunch є узагальнена послуга, але ні точний збіг, ні
-#: підрядок, ні `_cat_map` до неї не доводять.
-UNMAPPED_TODAY = [
-    ('Біорепарація Rejuran HB',                  'Біорепарація шкіри'),
-    ('Біорепарація Rejuran I',                   'Біорепарація шкіри'),
-    ('Біорепарація Rejuran S',                   'Біорепарація шкіри'),
-    ('Біорепарація Екзосоми (Exoxe) 2.5 ml',     'Біорепарація шкіри'),
-    ('Smart-біоревіталізація',                   'Біоревіталізація шкіри'),
-    ('Біоревіталізація Neauvia Hydro Deluxe',    'Біоревіталізація шкіри'),
+#: Процедур немає ні в каталозі WLaunch, ні в прайсі (Rejuran і Smart з прайсу
+#: прибрано 25.11.2026) — записати нема на що.
+UNKNOWN_PROCEDURES = [
+    'Біорепарація Rejuran HB',
+    'Smart-біоревіталізація',
+    'Процедура, якої немає',
 ]
 
 
 class TestUnmappedProcedures:
 
-    @pytest.mark.parametrize('procedure', [p for p, _ in UNMAPPED_TODAY])
+    @pytest.mark.parametrize('procedure', UNKNOWN_PROCEDURES)
     def test_unmapped_creates_nothing_anywhere(self, book, procedure):
         """Головний інваріант: немає мапінгу → немає ні запису в WLaunch, ні POST-а."""
         err, chosen, posts = book(procedure)
@@ -178,17 +175,50 @@ class TestUnmappedProcedures:
         assert chosen is None
         assert posts == 0, 'не мало бути жодного POST — інакше створився б запис'
 
-    @pytest.mark.parametrize('procedure,target', UNMAPPED_TODAY)
-    @pytest.mark.xfail(strict=True, reason=(
-        'Відома прогалина: _cat_map не містить rejuran / hydro deluxe, а записи '
-        'для екзосом і smart вказують на назви послуг, яких у WLaunch більше нема. '
-        'Коли мапінг виправлять, цей тест XPASS-ить і strict=True завалить сюїту — '
-        'це сигнал прибрати маркер і перенести процедуру в TestServiceMappingWorks.'))
-    def test_unmapped_should_map_to_generic_service(self, wl, book, procedure, target):
-        """Бажана поведінка: варіант препарату йде на узагальнену послугу."""
-        err, chosen, _ = book(procedure)
-        assert err is None
-        assert _svc_name(wl, chosen) == target
+
+# ── 2а. Препарат прайсу → послуга WLaunch з назвою його категорії (14.12.2026) ──
+# На живому каталозі 18 позицій прайсу не зіставлялись ні точно, ні підрядком, ні
+# через _cat_map — запис на них падав із service_not_found. Категорії прайсу названі
+# так само, як узагальнені послуги WLaunch, тож останній крок — категорія позиції.
+
+PRICE_CATEGORY_CASES = [
+    ('Колагеностимуляція',        ['Facetem S (0,8 + 0,8 мл)', 'Facetem S (1,5 + 1,5 мл)',
+                                   'Radiesse (1,5 мл)', 'True Self 400 (12 мл)',
+                                   'PiNkLLA (6 мл)', 'ZQ-II (5 мл)']),
+    ('Біорепарація шкіри',        ['Біорепарація Plinest (2 мл)', 'Біорепарація Newest (2 мл)',
+                                   'Біорепарація TwAc Eyes (1 мл)', 'Біорепарація TwAc 2.0 (3 мл)',
+                                   'Біорепарація TwAc 3.0 (3 мл)']),
+    ('Біоревіталізація шкіри',    ['Біоревіталізація Neauvia Hydro Deluxe',
+                                   'Біоревіталізація RRS HA Long Lasting', 'Біоревіталізація Revok50']),
+    ('Контурна пластика губ',     ['Контурна пластика Aileene 1', 'Контурна пластика Aileene 2',
+                                   'Контурна пластика Saypha Lips']),
+    ('Контурна пластика обличчя', ['Контурна пластика Aileene Volume']),
+]
+
+
+@pytest.fixture
+def price_file(wl, tmp_path, monkeypatch):
+    path = tmp_path / 'prices.json'
+    path.write_text(json.dumps(
+        [{'cat': cat, 'items': [{'name': n, 'price': '₴ 1000'} for n in names]}
+         for cat, names in PRICE_CATEGORY_CASES], ensure_ascii=False), encoding='utf-8')
+    monkeypatch.setattr(wl, 'PRICES_PATH', str(path))
+    return path
+
+
+@pytest.mark.parametrize('procedure,target',
+                         [(n, cat) for cat, names in PRICE_CATEGORY_CASES for n in names])
+def test_price_item_maps_to_its_category_service(wl, book, price_file, procedure, target):
+    err, chosen, _ = book(procedure)
+    assert err is None
+    assert _svc_name(wl, chosen) == target
+
+
+def test_without_prices_file_nothing_is_created(wl, book, monkeypatch, tmp_path):
+    """Прайс не прочитався — запису немає, як і раніше, і нічого не падає."""
+    monkeypatch.setattr(wl, 'PRICES_PATH', str(tmp_path / 'missing.json'))
+    err, chosen, posts = book('Radiesse (1,5 мл)')
+    assert (err, chosen, posts) == ('service_not_found', None, 0)
 
 
 # ── 3. Інваріанти route-а створення ───────────────────────────────────────────

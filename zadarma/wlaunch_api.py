@@ -11,6 +11,25 @@ from tz_utils import utc_to_kyiv
 
 logger = logging.getLogger("wlaunch_api")
 
+PRICES_PATH = '/home/gomoncli/private_data/prices.json'
+
+
+def _price_category(procedure_name):
+    """Категорія позиції прайсу за точною назвою (без регістру); None — не знайдено чи збій.
+    Категорії прайсу («Біорепарація шкіри», «Колагеностимуляція»…) названі так само, як
+    узагальнені послуги WLaunch, тож це останній крок зіставлення препарату з послугою."""
+    try:
+        with open(PRICES_PATH, encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception:
+        return None
+    target = (procedure_name or '').strip().lower()
+    for cat in data:
+        for item in cat.get('items', []):
+            if (item.get('name') or '').strip().lower() == target:
+                return cat.get('cat')
+    return None
+
 RESOURCE_SPECIALIST_MAP = {
     '380996093860': 'victoria',
     '380685129121': 'anastasia',
@@ -532,6 +551,13 @@ def create_wlaunch_appointment(client_phone, client_name, procedure_name,
                     service_match = wl_services.get(wl_target)
                     if service_match:
                         break
+        if not service_match:
+            # Препарат прайсу → узагальнена послуга WLaunch з назвою його категорії.
+            # Без цього 18 позицій (Plinest, TwAc, Radiesse, Aileene…) не записувались
+            # зовсім — service_not_found (перевірено на живому каталозі 14.12.2026)
+            _cat = _price_category(procedure_name)
+            if _cat:
+                service_match = wl_services.get(_cat.lower())
 
     # 5. Build appointment payload (WLaunch uses snake_case)
     srs = []
