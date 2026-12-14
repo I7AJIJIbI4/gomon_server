@@ -17,11 +17,41 @@ function barb_parse_banner($svg) {
     return ['rating' => str_replace('.', ',', $r[1]), 'count' => (int)$c[1]];
 }
 
+// Кеш у спільному /tmp: не довіряємо ні типу файлу, ні вмісту (символьне посилання,
+// підкладене кимось іншим, чи вигадані цифри) — лише звичайний файл і лише
+// оцінка на кшталт «10» / «9,8» з цілою кількістю відгуків.
+function barb_valid($d) {
+    return is_array($d) && isset($d['rating'], $d['count'])
+        && is_string($d['rating']) && preg_match('/^[0-9]{1,2}(,[0-9]{1,2})?$/', $d['rating'])
+        && is_int($d['count']) && $d['count'] >= 0 && $d['count'] < 100000;
+}
+
+function barb_save($cache, $data) {
+    if (is_link($cache)) {
+        return;
+    }
+    // Тимчасовий файл (tempnam створює його ексклюзивно) і rename: навіть підкладене
+    // посилання буде замінено, а не використано для запису в чужий файл
+    $tmp = @tempnam(dirname($cache), 'barb');
+    if ($tmp === false) {
+        return;
+    }
+    if (@file_put_contents($tmp, json_encode($data)) === false || !@rename($tmp, $cache)) {
+        @unlink($tmp);
+    }
+}
+
 function barb_stats($cache = null, $fetch = null) {
     $cache = $cache ?: sys_get_temp_dir() . '/drgomon_barb_stats.json';
-    $saved = is_readable($cache) ? json_decode((string)@file_get_contents($cache), true) : null;
+    $saved = null;
+    if (is_file($cache) && !is_link($cache)) {
+        $saved = json_decode((string)@file_get_contents($cache), true);
+        if (!barb_valid($saved) && $saved !== ['rating' => null, 'count' => null]) {
+            $saved = null;
+        }
+    }
     if (is_array($saved) && time() - (int)@filemtime($cache) < 86400) {
-        return !empty($saved['rating']) ? $saved : null;
+        return barb_valid($saved) ? $saved : null;
     }
     if ($fetch === null) {
         $fetch = function () {
@@ -31,10 +61,13 @@ function barb_stats($cache = null, $fetch = null) {
         };
     }
     $fresh = barb_parse_banner($fetch());
+    if ($fresh !== null && !barb_valid($fresh)) {
+        $fresh = null;
+    }
     $data = $fresh ?: (is_array($saved) ? $saved : ['rating' => null, 'count' => null]);
     // Записуємо й при невдачі: наступна спроба — за добу, а не на кожному відкритті сторінки
-    @file_put_contents($cache, json_encode($data), LOCK_EX);
-    return !empty($data['rating']) ? $data : null;
+    barb_save($cache, $data);
+    return barb_valid($data) ? $data : null;
 }
 
 function barb_reviews_word($n) {
